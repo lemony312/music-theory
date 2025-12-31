@@ -51,14 +51,29 @@ export default function Fretboard({
     return degree === 1 ? 'I' : degree === 2 ? 'ii' : degree === 3 ? 'iii' : degree === 4 ? 'IV' : degree === 5 ? 'V' : degree === 6 ? 'vi' : 'vii°';
   };
 
-  const renderNoteCell = (position: FretboardPosition, overlay: Overlay | null, isInScale: boolean, isEmphasized: boolean, isHidden: boolean, isNonScaleNote: boolean, showFretDivider: boolean) => {
+  // Check if a fret should have a dot marker (standard positions: 3, 5, 7, 9, 12)
+  const hasFretMarker = (fret: number): boolean => {
+    return fret === 3 || fret === 5 || fret === 7 || fret === 9 || fret === 12;
+  };
+
+  // Check if fret 12 (double marker)
+  const isFret12 = (fret: number): boolean => {
+    return fret === 12;
+  };
+
+  // Render a note marker as a circular dot
+  const renderNoteMarker = (
+    position: FretboardPosition,
+    overlay: Overlay | null,
+    isInScale: boolean,
+    isEmphasized: boolean,
+    isHidden: boolean,
+    isNonScaleNote: boolean
+  ) => {
     const note = getNoteAtPosition(tuning, position);
     const displayValue = getDisplayValue(position);
     const chordDegrees = overlay?.chordDegrees ? Array.from(overlay.chordDegrees).sort((a, b) => a - b) : [];
     const scaleDegrees = overlay?.scaleDegrees ? Array.from(overlay.scaleDegrees).sort((a, b) => a - b) : [];
-
-    // Check if this is the 0 fret (open position)
-    const isOpenFret = position.fret === 0;
 
     // Build tooltip text
     const tooltipParts: string[] = [];
@@ -79,20 +94,6 @@ export default function Fretboard({
     }
     const tooltipText = tooltipParts.join(' | ');
 
-    // Base styling
-    const baseClasses = `relative ${isHidden ? 'bg-gray-50' : ''}`;
-    const textSize = isNonScaleNote || isHidden ? 'text-xs' : (isEmphasized ? 'text-base' : 'text-sm');
-    const textOpacity = isNonScaleNote || isHidden ? 'opacity-20' : (isEmphasized ? '' : 'opacity-60');
-    const textColor = isNonScaleNote || isHidden ? 'text-gray-400' : '';
-
-    // Determine background for non-chord notes
-    let defaultBgClass = 'bg-white';
-    if (overlay?.type === 'scale') {
-      defaultBgClass = 'bg-yellow-200';
-    } else if (!isInScale) {
-      defaultBgClass = 'bg-gray-100';
-    }
-
     // Determine if this is a root note for any chord
     let isRootNote = false;
     if (chordDegrees.length > 0) {
@@ -107,93 +108,147 @@ export default function Fretboard({
 
     // Use chord degrees for coloring when chords are selected (prioritize chord highlighting)
     // Otherwise use scale degrees (for scale degree input feature)
-    // This ensures chord notes are colored by which chord they belong to, not their note's scale degree
     const degreesForColoring = chordDegrees.length > 0 ? chordDegrees : scaleDegrees;
+    
+    // Check if chords or custom notes are selected
+    // Chords are selected if activeChords has entries
+    // Custom groups are selected if overlay has chordDegrees or scaleDegrees from custom input
+    const hasChordSelection = activeChords && activeChords.size > 0;
+    // Custom groups create overlays with chordDegrees (even when chords aren't selected)
+    // So if there's an overlay with chordDegrees but no matching activeChords, it's likely a custom group
+    const hasCustomGroupSelection = overlay && (chordDegrees.length > 0 || scaleDegrees.length > 0) && 
+      (!hasChordSelection || (chordDegrees.length > 0 && !chordDegrees.some(deg => activeChords?.has(deg))));
+    const hasSelection = hasChordSelection || hasCustomGroupSelection;
+    
+    // Check if this note is part of the selection
+    // Note is selected if it has chordDegrees (from chords or custom groups) or scaleDegrees (from custom input)
+    const isSelected = hasSelection && (chordDegrees.length > 0 || scaleDegrees.length > 0);
+    
+    // Apply reduced opacity to non-selected notes when there's a selection
+    // This dims scale notes that aren't part of the selected chords/custom groups
+    const opacityClass = hasSelection && !isSelected ? 'opacity-25' : '';
 
-    // Always create 8 quadrants (4 columns x 2 rows)
-    const TOTAL_QUADRANTS = 8;
-    const COLS = 4;
-    const ROWS = 2;
+    // Single chord/degree - render as solid circle
+    if (degreesForColoring.length === 1) {
+      const degree = degreesForColoring[0];
+      const colors = SCALE_DEGREE_COLORS[degree];
+      const notePosition = overlay?.notePositions?.get(degree) ?? 0;
+      const gradientIndex = Math.min(Math.max(notePosition, 0), 3);
+      const bgColor = colors.gradients[gradientIndex];
+      
+      return (
+        <div
+          className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center z-[30] transition-all hover:scale-110 ${bgColor} ${isRootNote ? `ring-2 ${colors.border} ring-offset-1` : ''} ${isHidden ? 'opacity-30' : ''} ${opacityClass}`}
+          style={{
+            width: isEmphasized ? '36px' : '32px',
+            height: isEmphasized ? '36px' : '32px',
+          }}
+          title={tooltipText}
+        >
+          <span className={`text-sm font-bold ${colors.text} drop-shadow-lg`} style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
+            {showNoteNames ? note : displayValue}
+          </span>
+        </div>
+      );
+    }
 
-    // Adjust width and height for 0 fret
-    const fretWidth = isOpenFret ? 90 : baseFretWidth;
-    const fretHeight = isOpenFret ? 'h-12' : 'h-16';
+    // Multiple chords/degrees - render as segmented ring
+    if (degreesForColoring.length > 1) {
+      const segmentAngle = 360 / degreesForColoring.length;
+      const radius = isEmphasized ? 18 : 16;
+      const strokeWidth = 4;
 
-    return (
-      <div
-        key={`${position.string}-${position.fret}`}
-        className={`${baseClasses} ${textSize} ${textOpacity} ${textColor}`}
-        style={{ width: `${fretWidth}px` }}
-        title={tooltipText}
-      >
-        {showFretDivider && (
-          <div className="absolute left-0 top-0 bottom-0 w-px bg-gray-300 z-0"></div>
-        )}
-        
-        {/* Container with 8-quadrant grid */}
-        <div className={`relative ${fretHeight} overflow-hidden`}>
-          {/* 8-quadrant grid background */}
-          <div className="absolute inset-0 grid grid-cols-4 grid-rows-2">
-            {Array.from({ length: TOTAL_QUADRANTS }, (_, quadrantIndex) => {
-              // Determine which scale degree (if any) this quadrant belongs to
-              let scaleDegree: ScaleDegree | null = null;
+      // Convert Tailwind color class to hex for SVG
+      const getColorHex = (colorClass: string): string => {
+        const colorMap: Record<string, string> = {
+          'bg-green-700': '#15803d', 'bg-green-500': '#22c55e', 'bg-green-400': '#4ade80', 'bg-green-300': '#86efac',
+          'bg-blue-700': '#1d4ed8', 'bg-blue-500': '#3b82f6', 'bg-blue-400': '#60a5fa', 'bg-blue-300': '#93c5fd',
+          'bg-purple-700': '#7e22ce', 'bg-purple-500': '#a855f7', 'bg-purple-400': '#c084fc', 'bg-purple-300': '#d8b4fe',
+          'bg-red-700': '#b91c1c', 'bg-red-500': '#ef4444', 'bg-red-400': '#f87171', 'bg-red-300': '#fca5a5',
+          'bg-orange-700': '#c2410c', 'bg-orange-500': '#f97316', 'bg-orange-400': '#fb923c', 'bg-orange-300': '#fdba74',
+          'bg-yellow-700': '#a16207', 'bg-yellow-500': '#eab308', 'bg-yellow-400': '#facc15', 'bg-yellow-300': '#fde047',
+          'bg-pink-700': '#be185d', 'bg-pink-500': '#ec4899', 'bg-pink-400': '#f472b6', 'bg-pink-300': '#f9a8d4',
+        };
+        return colorMap[colorClass] || '#6b7280';
+      };
+
+      return (
+        <div
+          className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[30] transition-all hover:scale-110 ${opacityClass}`}
+          style={{
+            width: `${radius * 2}px`,
+            height: `${radius * 2}px`,
+          }}
+          title={tooltipText}
+        >
+          <svg width={radius * 2} height={radius * 2} className="transform -rotate-90">
+            {degreesForColoring.map((degree, index) => {
+              const colors = SCALE_DEGREE_COLORS[degree];
+              const notePosition = overlay?.notePositions?.get(degree) ?? 0;
+              const gradientIndex = Math.min(Math.max(notePosition, 0), 3);
+              const bgColor = colors.gradients[gradientIndex];
               
-              if (degreesForColoring.length > 0) {
-                // Divide 8 quadrants evenly among scale degrees
-                const quadrantsPerDegree = Math.floor(TOTAL_QUADRANTS / degreesForColoring.length);
-                const remainder = TOTAL_QUADRANTS % degreesForColoring.length;
-                
-                // Calculate which scale degree this quadrant belongs to
-                let cumulativeQuadrants = 0;
-                for (let i = 0; i < degreesForColoring.length; i++) {
-                  const degreeQuadrantCount = quadrantsPerDegree + (i < remainder ? 1 : 0);
-                  if (quadrantIndex < cumulativeQuadrants + degreeQuadrantCount) {
-                    scaleDegree = degreesForColoring[i];
-                    break;
-                  }
-                  cumulativeQuadrants += degreeQuadrantCount;
-                }
-              }
-
-              // Determine background color based on scale degree and note position
-              let bgClass = defaultBgClass;
-              let borderClass = '';
-              if (scaleDegree) {
-                const colors = SCALE_DEGREE_COLORS[scaleDegree];
-                
-                // Get note position in chord for this degree (0=root, 1=3rd, 2=5th, 3=7th)
-                // Default to root (0) if not found or if using scale degree input
-                const notePosition = overlay?.notePositions?.get(scaleDegree) ?? 0;
-                // Clamp to valid gradient index (0-3)
-                const gradientIndex = Math.min(Math.max(notePosition, 0), 3);
-                
-                // Use gradient color based on note position
-                bgClass = colors.gradients[gradientIndex];
-                
-                if (isRootNote) {
-                  borderClass = `border-2 ${colors.border}`;
-                }
-              }
-
+              const strokeColor = getColorHex(bgColor);
+              const startAngle = index * segmentAngle;
+              const endAngle = (index + 1) * segmentAngle;
+              const startAngleRad = (startAngle * Math.PI) / 180;
+              const endAngleRad = (endAngle * Math.PI) / 180;
+              
+              const x1 = radius + radius * Math.cos(startAngleRad);
+              const y1 = radius + radius * Math.sin(startAngleRad);
+              const x2 = radius + radius * Math.cos(endAngleRad);
+              const y2 = radius + radius * Math.sin(endAngleRad);
+              
+              const largeArcFlag = segmentAngle > 180 ? 1 : 0;
+              
               return (
-                <div
-                  key={quadrantIndex}
-                  className={`${bgClass} ${borderClass} border-gray-300 border-opacity-30`}
-                  style={{ borderWidth: '0.5px' }}
+                <path
+                  key={degree}
+                  d={`M ${radius} ${radius} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`}
+                  fill={strokeColor}
+                  stroke={isRootNote ? getColorHex(colors.border.replace('border-', 'bg-')) : 'none'}
+                  strokeWidth={isRootNote ? 2 : 0}
                 />
               );
             })}
-          </div>
-
-          {/* Scale degree/number on top - always visible */}
-          <div className="absolute inset-0 flex items-center justify-center z-10">
-            <span className={`font-bold drop-shadow-md ${textColor || (degreesForColoring.length > 0 ? 'text-white' : 'text-gray-900')}`}>
+          </svg>
+          {/* Center text */}
+          <div className="absolute inset-0 flex items-center justify-center z-[31]">
+            <span className={`text-xs font-bold text-white ${isHidden ? 'opacity-30' : ''}`} style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
               {showNoteNames ? note : displayValue}
             </span>
           </div>
         </div>
-      </div>
-    );
+      );
+    }
+
+    // No overlay but scale note - render subtle dot for all scale notes
+    // This ensures all scale notes are displayed even without overlays
+    if (isInScale) {
+      // Get scale degree for coloring if available
+      const noteScaleDegree = getScaleDegree(note, keyContext);
+      const scaleDegreeColors = (noteScaleDegree !== null && noteScaleDegree >= 1 && noteScaleDegree <= 7) 
+        ? SCALE_DEGREE_COLORS[noteScaleDegree as ScaleDegree] 
+        : null;
+      
+      return (
+        <div
+          className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center z-[30] ${scaleDegreeColors ? `${scaleDegreeColors.gradients[2]} ${scaleDegreeColors.text}` : 'bg-gray-400 bg-opacity-40'} ${opacityClass}`}
+          style={{
+            width: isEmphasized ? '32px' : '28px',
+            height: isEmphasized ? '32px' : '28px',
+          }}
+          title={tooltipText}
+        >
+          <span className={`text-xs font-medium ${scaleDegreeColors ? 'text-white' : 'text-gray-700'}`} style={{ textShadow: scaleDegreeColors ? '0 1px 3px rgba(0, 0, 0, 0.8)' : '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
+            {showNoteNames ? note : displayValue}
+          </span>
+        </div>
+      );
+    }
+
+    // Non-scale note without overlay - don't render
+    return null;
   };
 
   const getDisplayValue = (position: FretboardPosition): string => {
@@ -202,65 +257,172 @@ export default function Fretboard({
     return degree !== null ? String(degree) : note;
   };
 
+  // Calculate fret width
+  const getFretWidth = (fret: number): number => {
+    return fret === 0 ? 90 : baseFretWidth;
+  };
+
   return (
     <div className="flex flex-col items-center w-full">
       <div 
-        className="flex flex-col bg-amber-50 rounded-lg p-6 border-2 border-amber-200"
+        className="fretboard-container relative rounded-lg overflow-hidden shadow-xl"
         style={{ 
           width: `${containerWidth}px`,
-          minWidth: 'fit-content'
+          minWidth: 'fit-content',
+          background: 'linear-gradient(to bottom, #8b5a3c 0%, #7a4a2d 30%, #6b4423 60%, #5a2d0a 100%)',
+          boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2)',
         }}
       >
-        {/* Fret numbers */}
-        <div className="flex mb-3">
+        {/* Fret numbers - guitar style (1, 3, 5, etc.) */}
+        <div className="flex pt-4 pb-2 px-4">
           <div className="w-20 flex-shrink-0"></div>
           {Array.from({ length: numFrets }, (_, i) => startFret + i).map((fret) => {
-            const isOpenFret = fret === 0;
-            const fretWidth = isOpenFret ? 90 : baseFretWidth;
+            const fretWidth = getFretWidth(fret);
+            // Show 0, 1, 3, 5, 7, 9, 12, and then every odd number
+            const shouldShowNumber = fret === 0 || fret === 1 || fret === 12 || (fret > 1 && fret % 2 === 1);
+            
             return (
               <div
                 key={fret}
-                className={`text-center ${isOpenFret ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 py-2`}
+                className="fret-number text-center"
                 style={{ width: `${fretWidth}px` }}
               >
-                {fret}
+                {shouldShowNumber && (
+                  <span className={`text-xs font-bold ${fret === 12 ? 'text-amber-300' : 'text-amber-100'} drop-shadow-md`}>
+                    {fret}
+                  </span>
+                )}
               </div>
             );
           })}
         </div>
 
-        {/* Strings - rendered from high to low (top to bottom) */}
-        {Array.from({ length: numStrings }, (_, index) => {
-          // Reverse the order: high E (index 5) to low E (index 0)
-          const stringIndex = numStrings - 1 - index;
-          const stringNote = tuning.strings[stringIndex];
-          return (
-            <div key={stringIndex} className="flex items-center mb-2">
-              {/* String label */}
-              <div className="w-20 flex-shrink-0 text-center font-bold text-gray-800 bg-amber-50 py-3">
-                {stringNote}
-              </div>
+        {/* Fretboard surface with strings */}
+        <div className="relative px-4 pb-4">
+          {/* Fret dividers - full height across all strings, positioned between frets */}
+          <div className="absolute left-20 top-0 bottom-4 z-[1]" style={{ pointerEvents: 'none' }}>
+            {Array.from({ length: numFrets }, (_, i) => {
+              // Skip divider at the start (nut position)
+              if (i === 0) return null;
               
-              {/* Frets */}
-              {Array.from({ length: numFrets }, (_, fretOffset) => {
-                const fret = startFret + fretOffset;
-                const position: FretboardPosition = { string: stringIndex, fret };
-                const positionKey = `${stringIndex}-${fret}`;
-                const isInScalePosition = scaleNotePositions ? scaleNotePositions.has(positionKey) : true;
-                const overlay = getOverlayForPosition(position);
-                const note = getNoteAtPosition(tuning, position);
-                const isInScaleNote = scaleNoteSet.has(note);
-                const isNonScaleNote = !isInScaleNote && !overlay;
-                // Emphasize scale notes, reduce emphasis for non-scale notes
-                const isEmphasized = isInScalePosition;
-                const isHidden = !isInScaleNote && !overlay;
-                const showFretDivider = fretOffset > 0;
+              // Calculate cumulative width up to this fret position
+              let leftPosition = 0;
+              for (let j = 0; j < i; j++) {
+                const currentFret = startFret + j;
+                leftPosition += getFretWidth(currentFret);
+              }
+              
+              return (
+                <div
+                  key={`divider-${startFret + i}`}
+                  className="fret-divider absolute top-0 bottom-0 w-1 bg-gray-800 opacity-80"
+                  style={{
+                    left: `${leftPosition}px`,
+                    boxShadow: '1px 0 2px rgba(0, 0, 0, 0.3)',
+                  }}
+                ></div>
+              );
+            })}
+            {/* Divider at the end of the last fret */}
+            {(() => {
+              let totalWidth = 0;
+              for (let j = 0; j < numFrets; j++) {
+                const currentFret = startFret + j;
+                totalWidth += getFretWidth(currentFret);
+              }
+              return (
+                <div
+                  key="divider-end"
+                  className="fret-divider absolute top-0 bottom-0 w-1 bg-gray-800 opacity-80"
+                  style={{
+                    left: `${totalWidth}px`,
+                    boxShadow: '1px 0 2px rgba(0, 0, 0, 0.3)',
+                  }}
+                ></div>
+              );
+            })()}
+          </div>
 
-                return renderNoteCell(position, overlay, isInScaleNote, isEmphasized, isHidden, isNonScaleNote, showFretDivider);
-              })}
-            </div>
-          );
-        })}
+          {/* Strings - rendered from high to low (top to bottom) */}
+          {Array.from({ length: numStrings }, (_, index) => {
+            // Reverse the order: high E (index 5) to low E (index 0)
+            const stringIndex = numStrings - 1 - index;
+            const stringNote = tuning.strings[stringIndex];
+            
+            return (
+              <div key={stringIndex} className="relative flex items-center string-line" style={{ height: '48px' }}>
+                {/* String label */}
+                <div className="w-20 flex-shrink-0 text-center font-bold text-amber-100 drop-shadow-md z-10">
+                  {stringNote}
+                </div>
+                
+                {/* Fret spaces with notes */}
+                <div className="flex-1 flex relative" style={{ height: '48px' }}>
+                  {Array.from({ length: numFrets }, (_, fretOffset) => {
+                    const fret = startFret + fretOffset;
+                    const position: FretboardPosition = { string: stringIndex, fret };
+                    const positionKey = `${stringIndex}-${fret}`;
+                    const isInScalePosition = scaleNotePositions ? scaleNotePositions.has(positionKey) : true;
+                    const overlay = getOverlayForPosition(position);
+                    const note = getNoteAtPosition(tuning, position);
+                    const isInScaleNote = scaleNoteSet.has(note);
+                    const isNonScaleNote = !isInScaleNote && !overlay;
+                    const isEmphasized = isInScalePosition;
+                    const isHidden = !isInScaleNote && !overlay;
+                    const fretWidth = getFretWidth(fret);
+
+                    return (
+                      <div
+                        key={fret}
+                        className="fret-space relative flex-shrink-0"
+                        style={{ 
+                          width: `${fretWidth}px`, 
+                          height: '48px',
+                        }}
+                      >
+                        {/* Note marker */}
+                        {renderNoteMarker(position, overlay, isInScaleNote, isEmphasized, isHidden, isNonScaleNote)}
+                      </div>
+                    );
+                  })}
+                  
+                  {/* String line (horizontal) - behind notes */}
+                  <div 
+                    className="string-line absolute top-1/2 left-0 right-0 h-0.5 bg-gray-100 opacity-60 z-0"
+                    style={{ transform: 'translateY(-50%)' }}
+                  ></div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Fret markers (dots on the side) - positioned at fret centers */}
+        <div className="absolute left-2 top-0 bottom-0 z-5" style={{ paddingTop: '64px', paddingBottom: '16px' }}>
+          {Array.from({ length: numFrets }, (_, i) => {
+            const fret = startFret + i;
+            if (!hasFretMarker(fret)) return null;
+            
+            // Calculate position: each fret takes up equal space, marker is at the center of the fret
+            const fretPosition = (i + 0.5) / numFrets;
+            const markerTop = `${fretPosition * 100}%`;
+            
+            return (
+              <div
+                key={fret}
+                className="fret-marker absolute"
+                style={{
+                  top: markerTop,
+                  transform: 'translateY(-50%)',
+                }}
+              >
+                <div
+                  className={`rounded-full bg-amber-200 ${isFret12(fret) ? 'w-3 h-3 ring-2 ring-amber-300' : 'w-2 h-2'} opacity-80 shadow-sm`}
+                ></div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
