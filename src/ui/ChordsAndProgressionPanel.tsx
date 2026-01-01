@@ -12,6 +12,7 @@ type ChordsAndProgressionPanelProps = {
   chords: Chord[];
   activeDegrees: Set<number>;
   onChordSelect: (degree: number) => void;
+  onActiveDegreesChange?: (degrees: Set<number>) => void; // Direct set function for tab switching
   onProgressionChordSelect?: (chord: GeneratedChord, isSelected: boolean) => void;
   keyContext: Key;
   chordType: ChordType;
@@ -23,17 +24,34 @@ export default function ChordsAndProgressionPanel({
   chords,
   activeDegrees,
   onChordSelect,
+  onActiveDegreesChange,
   onProgressionChordSelect,
   keyContext,
   chordType,
 }: ChordsAndProgressionPanelProps) {
   const [activeTab, setActiveTab] = useState<TabType>('chords');
+  const prevTabRef = useRef<TabType>('chords');
   
   // Separate state for active degrees in each tab
-  const [chordsTabActiveDegrees, setChordsTabActiveDegrees] = useState<Set<number>>(() => new Set(activeDegrees));
+  // Initialize both tabs with empty sets (no default selection)
+  const [chordsTabActiveDegrees, setChordsTabActiveDegrees] = useState<Set<number>>(new Set());
   const [progressionTabActiveDegrees, setProgressionTabActiveDegrees] = useState<Set<number>>(new Set());
   const [selectedProgressionChordIds, setSelectedProgressionChordIds] = useState<Set<string>>(new Set());
   const hasGeneratedProgression = useRef(false);
+  
+  // Refs to track the saved state for each tab (updated synchronously)
+  // These are used when switching tabs to read the correct stored values
+  const chordsTabSavedDegreesRef = useRef<Set<number>>(new Set());
+  const progressionTabSavedDegreesRef = useRef<Set<number>>(new Set());
+  
+  // Keep refs in sync with state (for reading current values)
+  useEffect(() => {
+    chordsTabSavedDegreesRef.current = chordsTabActiveDegrees;
+  }, [chordsTabActiveDegrees]);
+  
+  useEffect(() => {
+    progressionTabSavedDegreesRef.current = progressionTabActiveDegrees;
+  }, [progressionTabActiveDegrees]);
   
   // Progression generator state
   const [length, setLength] = useState<4 | 8 | 12>(8);
@@ -43,31 +61,47 @@ export default function ChordsAndProgressionPanel({
     borrowed: false,
     deceptiveCadence: false
   });
-  const [seed, setSeed] = useState<string>('default');
+  const [seed, setSeed] = useState<string>('');
+  const [seedUsed, setSeedUsed] = useState<string>('');
+  const [showSeedInput, setShowSeedInput] = useState<boolean>(false);
   const [generatedProgression, setGeneratedProgression] = useState<{
     chords: GeneratedChord[];
     explanations: Array<{ stepIndex: number | [number, number]; ruleTag: string; humanText: string }>;
   } | null>(null);
 
-  // Sync parent's activeDegrees when tab changes
+  // When tab changes, save current parent state to the tab we're leaving, then restore the active tab's state
   useEffect(() => {
-    const activeSet = activeTab === 'chords' ? chordsTabActiveDegrees : progressionTabActiveDegrees;
-    
-    // Update parent to match active tab's selections
-    // First, remove any degrees not in the active tab's set
-    const currentSet = new Set(activeDegrees);
-    activeDegrees.forEach(deg => {
-      if (!activeSet.has(deg)) {
-        onChordSelect(deg);
+    // Only sync if we're actually switching tabs (not on initial mount)
+    if (prevTabRef.current !== activeTab) {
+      const previousTab = prevTabRef.current;
+      
+      // IMPORTANT: Read the target state BEFORE saving, so we get the stored values
+      // Read from refs which should have the values stored when we last left each tab
+      const targetState = activeTab === 'chords' 
+        ? new Set(chordsTabSavedDegreesRef.current)
+        : new Set(progressionTabSavedDegreesRef.current);
+      
+      // Save current parent state to the tab we're leaving
+      const savedState = new Set(activeDegrees);
+      if (previousTab === 'chords') {
+        setChordsTabActiveDegrees(savedState);
+        chordsTabSavedDegreesRef.current = savedState; // Update ref synchronously
+      } else if (previousTab === 'progression') {
+        setProgressionTabActiveDegrees(savedState);
+        progressionTabSavedDegreesRef.current = savedState; // Update ref synchronously
       }
-    });
-    
-    // Then, add any degrees from active tab that aren't currently selected
-    activeSet.forEach(deg => {
-      if (!currentSet.has(deg)) {
-        onChordSelect(deg);
+      
+      // Restore the active tab's state to parent
+      // Use the target state we read before saving
+      if (onActiveDegreesChange) {
+        // Directly set the parent's activeDegrees to match the active tab's stored state
+        // This will trigger overlay recreation with the correct chords highlighted
+        onActiveDegreesChange(targetState);
       }
-    });
+    }
+    
+    // Update previous tab reference
+    prevTabRef.current = activeTab;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
@@ -75,8 +109,15 @@ export default function ChordsAndProgressionPanel({
   useEffect(() => {
     if (activeTab === 'progression' && !hasGeneratedProgression.current) {
       try {
-        const randomSeed = Math.random().toString(36).substring(2, 15);
-        setSeed(randomSeed);
+        // Generate a random seed if seed is empty
+        const currentSeed = seed.trim();
+        const seedToUse = currentSeed || Math.random().toString(36).substring(2, 15);
+        if (!currentSeed) {
+          setSeed(seedToUse);
+        }
+        
+        // Track the seed that was actually used
+        setSeedUsed(seedToUse);
         
         const result = generateProgression({
           key: keyContext,
@@ -84,7 +125,7 @@ export default function ChordsAndProgressionPanel({
           length,
           preset,
           toggles,
-          seed: randomSeed,
+          seed: seedToUse,
           chordType: chordType
         });
         setGeneratedProgression(result);
@@ -93,31 +134,47 @@ export default function ChordsAndProgressionPanel({
         console.error('Error generating progression:', error);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, keyContext, length, preset, toggles, chordType]);
 
   // Reset generation flag when key or chordType changes to allow regeneration
   useEffect(() => {
     hasGeneratedProgression.current = false;
+    setSeedUsed(''); // Clear seed used display
   }, [keyContext, chordType]);
 
   const handleGenerate = () => {
+    // If seed input is hidden, always generate a new random seed
+    // Otherwise, use provided seed or generate one if empty
+    let seedToUse: string;
+    if (!showSeedInput) {
+      // Seed input is hidden - always generate new random seed
+      seedToUse = Math.random().toString(36).substring(2, 15);
+    } else {
+      // Seed input is visible - use provided seed or generate if empty
+      seedToUse = seed.trim() || Math.random().toString(36).substring(2, 15);
+      // Update seed state if we generated a new one
+      if (!seed.trim()) {
+        setSeed(seedToUse);
+      }
+    }
+    
+    // Track the seed that was actually used
+    setSeedUsed(seedToUse);
+    
     const result = generateProgression({
       key: keyContext,
       scaleType: keyContext.scale,
       length,
       preset,
       toggles,
-      seed,
+      seed: seedToUse,
       chordType: chordType
     });
     setGeneratedProgression(result);
     hasGeneratedProgression.current = true;
   };
 
-  const handleRandomizeSeed = () => {
-    const newSeed = Math.random().toString(36).substring(2, 15);
-    setSeed(newSeed);
-  };
 
   const handleChordsTabChordClick = (degree: number) => {
     const newDegrees = new Set(chordsTabActiveDegrees);
@@ -127,10 +184,11 @@ export default function ChordsAndProgressionPanel({
       newDegrees.add(degree);
     }
     setChordsTabActiveDegrees(newDegrees);
+    chordsTabSavedDegreesRef.current = newDegrees; // Update saved ref synchronously
     
     // Update parent immediately if this tab is active
-    if (activeTab === 'chords') {
-      onChordSelect(degree);
+    if (activeTab === 'chords' && onActiveDegreesChange) {
+      onActiveDegreesChange(newDegrees);
     }
   };
 
@@ -162,11 +220,11 @@ export default function ChordsAndProgressionPanel({
         newDegrees.add(targetDegree);
       }
       setProgressionTabActiveDegrees(newDegrees);
+      progressionTabSavedDegreesRef.current = newDegrees; // Update saved ref synchronously
       
       // Update parent immediately if this tab is active
-      if (activeTab === 'progression') {
-        // Toggle the degree in parent
-        onChordSelect(targetDegree);
+      if (activeTab === 'progression' && onActiveDegreesChange) {
+        onActiveDegreesChange(newDegrees);
       }
     }
     
@@ -495,12 +553,12 @@ export default function ChordsAndProgressionPanel({
             
             {/* Controls */}
             <div className="flex flex-col gap-4">
-              {/* Length */}
+              {/* Length and Generate */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Length
                 </label>
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center">
                   {([4, 8, 12] as const).map((len) => (
                     <button
                       key={len}
@@ -514,6 +572,12 @@ export default function ChordsAndProgressionPanel({
                       {len}
                     </button>
                   ))}
+                  <button
+                    onClick={handleGenerate}
+                    className="px-2 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 text-xs font-medium"
+                  >
+                    Generate
+                  </button>
                 </div>
               </div>
 
@@ -576,35 +640,41 @@ export default function ChordsAndProgressionPanel({
                 </div>
               </div>
 
-              {/* Seed */}
+              {/* Seed (optional, toggleable) */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Seed
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={seed}
-                    onChange={(e) => setSeed(e.target.value)}
-                    className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Enter seed..."
-                  />
+                <div className="flex items-center gap-2 mb-2">
+                  <label className="text-sm font-medium text-gray-700">
+                    Seed
+                  </label>
                   <button
-                    onClick={handleRandomizeSeed}
-                    className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
+                    type="button"
+                    onClick={() => setShowSeedInput(!showSeedInput)}
+                    className={`px-2 py-1 text-xs rounded ${
+                      showSeedInput
+                        ? 'bg-blue-500 text-white'
+                        : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                    }`}
                   >
-                    Randomize
+                    {showSeedInput ? 'Hide' : 'Show'}
                   </button>
                 </div>
+                {showSeedInput && (
+                  <div>
+                    <input
+                      type="text"
+                      value={seed}
+                      onChange={(e) => setSeed(e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                      placeholder="Leave empty for random..."
+                    />
+                    {generatedProgression && seedUsed && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Seed used: <span className="font-mono">{seedUsed}</span>
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
-
-              {/* Generate Button */}
-              <button
-                onClick={handleGenerate}
-                className="px-6 py-3 bg-blue-500 text-white rounded-md hover:bg-blue-600 font-medium"
-              >
-                Generate
-              </button>
             </div>
           </div>
         )}

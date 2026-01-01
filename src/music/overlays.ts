@@ -142,12 +142,13 @@ export function createDiatonicChordOverlay(
 }
 
 /**
- * Create scale overlay - highlights all notes in a scale
+ * Create scale overlay - highlights all notes in a scale with their scale degrees
  */
 export function createScaleOverlay(
   tuning: Tuning,
   scaleNotes: NoteName[],
-  positions: FretboardPosition[]
+  positions: FretboardPosition[],
+  key?: Key
 ): Overlay[] {
   const scaleNoteSet = new Set(scaleNotes);
   const overlays: Overlay[] = [];
@@ -155,10 +156,20 @@ export function createScaleOverlay(
   for (const position of positions) {
     const note = getNoteAtPosition(tuning, position);
     if (scaleNoteSet.has(note)) {
+      // Calculate scale degree if key is provided
+      let scaleDegrees: Set<ScaleDegree> | undefined;
+      if (key) {
+        const noteScaleDegree = getScaleDegree(note, key);
+        if (noteScaleDegree !== null && noteScaleDegree >= 1 && noteScaleDegree <= 7) {
+          scaleDegrees = new Set<ScaleDegree>([noteScaleDegree as ScaleDegree]);
+        }
+      }
+      
       overlays.push({
         position,
         type: 'scale',
         note,
+        scaleDegrees,
       });
     }
   }

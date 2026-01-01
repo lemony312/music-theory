@@ -106,27 +106,33 @@ export default function Fretboard({
       }
     }
 
-    // Use chord degrees for coloring when chords are selected (prioritize chord highlighting)
-    // Otherwise use scale degrees (for scale degree input feature)
-    const degreesForColoring = chordDegrees.length > 0 ? chordDegrees : scaleDegrees;
-    
-    // Check if chords or custom notes are selected
-    // Chords are selected if activeChords has entries
-    // Custom groups are selected if overlay has chordDegrees or scaleDegrees from custom input
+    // Check if chords are selected
     const hasChordSelection = activeChords && activeChords.size > 0;
+    
+    // Check if this note is part of a selected chord
+    // Note is selected if it has chordDegrees that match activeChords
+    const isPartOfSelectedChord = hasChordSelection && chordDegrees.length > 0 && 
+      chordDegrees.some(deg => activeChords?.has(deg));
+    
+    // Determine what to use for coloring:
+    // - If note is part of a selected chord, use chord degree colors with gradient based on position
+    // - Otherwise, use scale degree colors
+    // When chords are selected, prioritize chord degrees for selected notes, scale degrees for others
+    const degreesForColoring = isPartOfSelectedChord && chordDegrees.length > 0 
+      ? chordDegrees 
+      : (scaleDegrees.length > 0 ? scaleDegrees : chordDegrees);
+    
     // Custom groups create overlays with chordDegrees (even when chords aren't selected)
-    // So if there's an overlay with chordDegrees but no matching activeChords, it's likely a custom group
     const hasCustomGroupSelection = overlay && (chordDegrees.length > 0 || scaleDegrees.length > 0) && 
       (!hasChordSelection || (chordDegrees.length > 0 && !chordDegrees.some(deg => activeChords?.has(deg))));
     const hasSelection = hasChordSelection || hasCustomGroupSelection;
     
-    // Check if this note is part of the selection
-    // Note is selected if it has chordDegrees (from chords or custom groups) or scaleDegrees (from custom input)
-    const isSelected = hasSelection && (chordDegrees.length > 0 || scaleDegrees.length > 0);
+    // Check if this note is part of the selection (for opacity)
+    const isSelected = hasSelection && (isPartOfSelectedChord || (chordDegrees.length > 0 || scaleDegrees.length > 0));
     
-    // Apply reduced opacity to non-selected notes when there's a selection
-    // This dims scale notes that aren't part of the selected chords/custom groups
-    const opacityClass = hasSelection && !isSelected ? 'opacity-25' : '';
+    // Apply reduced opacity to non-selected scale notes when chords are selected
+    // This grays out scale notes that aren't part of the selected chords
+    const opacityClass = hasChordSelection && !isPartOfSelectedChord && isInScale ? 'opacity-25' : '';
 
     // Single chord/degree - render as solid circle
     if (degreesForColoring.length === 1) {
@@ -235,8 +241,44 @@ export default function Fretboard({
     }
 
     // Overlay exists but no degrees for coloring (e.g., progression chord non-scale notes)
-    // Still render these notes so they appear on the fretboard
+    // Try to get scale degree for scale notes, otherwise use neutral color
     if (overlay && degreesForColoring.length === 0) {
+      // If this is a scale note, get its scale degree for coloring
+      if (isInScale) {
+        const noteScaleDegree = getScaleDegree(note, keyContext);
+        const scaleDegreeColors = (noteScaleDegree !== null && noteScaleDegree >= 1 && noteScaleDegree <= 7) 
+          ? SCALE_DEGREE_COLORS[noteScaleDegree as ScaleDegree] 
+          : null;
+        
+        if (scaleDegreeColors) {
+          // Gray out if chords are selected and this note is not part of any selected chord
+          const shouldGrayOut = hasChordSelection && !isPartOfSelectedChord;
+          const grayOutClass = shouldGrayOut ? 'opacity-25' : '';
+          
+          return (
+            <div
+              className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center z-[30] transition-all hover:scale-110 ${scaleDegreeColors.gradients[2]} ${scaleDegreeColors.text} ${isHidden ? 'opacity-30' : ''} ${grayOutClass}`}
+              style={{
+                width: isEmphasized ? '36px' : '32px',
+                height: isEmphasized ? '36px' : '32px',
+              }}
+              title={tooltipText || note}
+            >
+              <div className="flex flex-col items-center">
+                <span className="text-sm font-bold text-white drop-shadow-lg" style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
+                  {showNoteNames ? note : displayValue}
+                </span>
+                {!showNoteNames && displayValue !== note && (
+                  <span className="text-[10px] font-medium text-white opacity-75 drop-shadow-lg" style={{ textShadow: '0 1px 2px rgba(0, 0, 0, 0.8)' }}>
+                    {note}
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        }
+      }
+      
       // Use a neutral color for non-scale notes that are part of progression chords
       const isRoot = overlay.type === 'root';
       return (
@@ -271,9 +313,13 @@ export default function Fretboard({
         ? SCALE_DEGREE_COLORS[noteScaleDegree as ScaleDegree] 
         : null;
       
+      // Gray out if chords are selected and this note is not part of any selected chord
+      const shouldGrayOut = hasChordSelection && !isPartOfSelectedChord;
+      const grayOutClass = shouldGrayOut ? 'opacity-25' : '';
+      
       return (
         <div
-          className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center z-[30] ${scaleDegreeColors ? `${scaleDegreeColors.gradients[2]} ${scaleDegreeColors.text}` : 'bg-gray-400 bg-opacity-40'} ${opacityClass}`}
+          className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center z-[30] ${scaleDegreeColors ? `${scaleDegreeColors.gradients[2]} ${scaleDegreeColors.text}` : 'bg-gray-400 bg-opacity-40'} ${grayOutClass}`}
           style={{
             width: isEmphasized ? '32px' : '28px',
             height: isEmphasized ? '32px' : '28px',

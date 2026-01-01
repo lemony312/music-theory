@@ -25,7 +25,7 @@ export default function Home() {
   const [startFret, setStartFret] = useState(0);
   const [endFret, setEndFret] = useState(9);
   const [chordType, setChordType] = useState<ChordType>('triad');
-  const [activeDegrees, setActiveDegrees] = useState<Set<ScaleDegree>>(new Set([1]));
+  const [activeDegrees, setActiveDegrees] = useState<Set<ScaleDegree>>(new Set());
   const [showNoteNames, setShowNoteNames] = useState(false);
   const [scaleDegreeInput, setScaleDegreeInput] = useState<string>('');
   const [showOnlyCustomGroups, setShowOnlyCustomGroups] = useState(false);
@@ -106,14 +106,29 @@ export default function Home() {
       }
     }
     
-    // Create a map from note to the related degree of its chord (for coloring)
-    const noteToRelatedDegree = new Map<NoteName, ScaleDegree>();
+    // Create maps from note to all related degrees and note positions (for multi-color display and gradient)
+    const noteToRelatedDegrees = new Map<NoteName, Set<ScaleDegree>>();
+    const noteToPositions = new Map<NoteName, Map<ScaleDegree, number>>(); // Map note -> (degree -> position in chord)
+    
     for (const chordId of selectedProgressionChords) {
       const genChord = progressionChordsMap.get(chordId);
       if (genChord && genChord.relatedDegree !== null && genChord.relatedDegree >= 1 && genChord.relatedDegree <= 7) {
+        const relatedDegree = genChord.relatedDegree as ScaleDegree;
         // Map all notes in this chord to the related degree for consistent coloring
-        for (const note of genChord.chord.notes) {
-          noteToRelatedDegree.set(note, genChord.relatedDegree as ScaleDegree);
+        for (let noteIndex = 0; noteIndex < genChord.chord.notes.length; noteIndex++) {
+          const note = genChord.chord.notes[noteIndex];
+          
+          // Track all related degrees for this note
+          if (!noteToRelatedDegrees.has(note)) {
+            noteToRelatedDegrees.set(note, new Set<ScaleDegree>());
+          }
+          noteToRelatedDegrees.get(note)!.add(relatedDegree);
+          
+          // Track note position in each chord (0=root, 1=3rd, 2=5th, 3=7th)
+          if (!noteToPositions.has(note)) {
+            noteToPositions.set(note, new Map<ScaleDegree, number>());
+          }
+          noteToPositions.get(note)!.set(relatedDegree, noteIndex);
         }
       }
     }
@@ -127,18 +142,22 @@ export default function Home() {
         const isRoot = rootNotes.has(note);
         // Get scale degree if the note is in scale
         const noteScaleDegree = getScaleDegree(note, key);
-        // Get the related degree for this chord (for consistent coloring across all notes)
-        const relatedDegree = noteToRelatedDegree.get(note);
+        // Get all related degrees for this note (for multi-color display when note belongs to multiple chords)
+        const relatedDegrees = noteToRelatedDegrees.get(note);
+        // Get note positions for gradient coloring
+        const notePositions = noteToPositions.get(note);
         
         overlays.push({
           position,
           type: isRoot ? 'root' : 'chord',
           note,
-          // Use chordDegrees to store the related degree so all notes in the chord get the same color
-          // This ensures non-scale notes (like C#) get the same color as the chord
-          chordDegrees: relatedDegree !== undefined ? new Set([relatedDegree]) : undefined,
+          // Use chordDegrees to store all related degrees so notes shared by multiple chords show multiple colors
+          // This ensures non-scale notes (like C#) get the same color as their chords
+          chordDegrees: relatedDegrees && relatedDegrees.size > 0 ? relatedDegrees : undefined,
           // Set scaleDegrees if note is in scale (for proper degree-based coloring when in scale)
           scaleDegrees: noteScaleDegree !== null ? new Set([noteScaleDegree as ScaleDegree]) : undefined,
+          // Track note positions for gradient coloring (root=0, 3rd=1, 5th=2, 7th=3)
+          notePositions: notePositions && notePositions.size > 0 ? notePositions : undefined,
         });
       }
     }
@@ -149,7 +168,7 @@ export default function Home() {
   // Create overlays for ALL scale notes in the current range (not just 3NPS)
   // This ensures color coding works when frets are expanded
   const overlays = useMemo(() => {
-    const scaleOverlays = createScaleOverlay(STANDARD_TUNING, scaleNotes, positions);
+    const scaleOverlays = createScaleOverlay(STANDARD_TUNING, scaleNotes, positions, key);
     
     // Only include chord overlays if not showing only custom groups
     // But exclude chord overlays if we have progression chords selected (progression chords take precedence)
@@ -194,8 +213,6 @@ export default function Home() {
             <ChordControls
               chordType={chordType}
               onChordTypeChange={setChordType}
-              activeDegrees={activeDegrees}
-              onActiveDegreesChange={setActiveDegrees}
             />
             <ScaleDegreeInput
               value={scaleDegreeInput}
@@ -254,6 +271,16 @@ export default function Home() {
                 newDegrees.add(scaleDegree);
               }
               setActiveDegrees(newDegrees);
+            }}
+            onActiveDegreesChange={(degrees) => {
+              // Directly set the active degrees (used for tab switching)
+              const scaleDegrees = new Set<ScaleDegree>();
+              degrees.forEach(deg => {
+                if (deg >= 1 && deg <= 7) {
+                  scaleDegrees.add(deg as ScaleDegree);
+                }
+              });
+              setActiveDegrees(scaleDegrees);
             }}
             onProgressionChordSelect={(chord, isSelected) => {
               if (isSelected) {
