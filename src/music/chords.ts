@@ -132,11 +132,30 @@ export function generateDiatonicSevenths(key: Key): Chord[] {
 export function getChordByDegree(key: Key, degree: number, chordType: ChordType): Chord {
   const scale = generateScale(key.root, key.scale);
   const root = scale[degree - 1];
-  const quality = chordType === 'triad' 
-    ? getDiatonicTriadQuality(degree, key.scale)
-    : getDiatonicSeventhQuality(degree, key.scale);
   
-  return generateChord(root, quality, chordType);
+  if (chordType === 'triad') {
+    const quality = getDiatonicTriadQuality(degree, key.scale);
+    return generateTriad(root, quality);
+  } else {
+    // For 7th chords, check if it's a dominant 7th (V7 in major, VII7 in natural minor)
+    const isDominant7th = (key.scale === 'major' && degree === 5) || 
+                          (key.scale === 'naturalMinor' && degree === 7);
+    
+    if (isDominant7th) {
+      // Dominant 7th: major triad + minor 7th
+      const triad = generateTriad(root, 'major');
+      const seventh = applyInterval(root, 'minor7');
+      return {
+        root,
+        quality: 'major', // Still major quality for the triad
+        type: 'seventh',
+        notes: [...triad.notes, seventh],
+      };
+    } else {
+      const quality = getDiatonicSeventhQuality(degree, key.scale);
+      return generateSeventh(root, quality);
+    }
+  }
 }
 
 /**

@@ -4,7 +4,7 @@ import type { Tuning, FretboardPosition, Key, NoteName, Chord, ScaleDegree } fro
 import type { Overlay } from '@/music/overlays';
 import { SCALE_DEGREE_COLORS } from '@/music/overlays';
 import { getNoteAtPosition } from '@/music/fretboard';
-import { getScaleDegree } from '@/music/degrees';
+import { getScaleDegree, getScaleDegreeWithDecimal } from '@/music/degrees';
 import { generateScale } from '@/music/scales';
 
 type FretboardProps = {
@@ -145,9 +145,16 @@ export default function Fretboard({
           }}
           title={tooltipText}
         >
-          <span className={`text-sm font-bold ${colors.text} drop-shadow-lg`} style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
-            {showNoteNames ? note : displayValue}
-          </span>
+          <div className="flex flex-col items-center">
+            <span className={`text-sm font-bold ${colors.text} drop-shadow-lg`} style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
+              {showNoteNames ? note : displayValue}
+            </span>
+            {!showNoteNames && displayValue !== note && (
+              <span className={`text-[10px] font-medium ${colors.text} opacity-75 drop-shadow-lg`} style={{ textShadow: '0 1px 2px rgba(0, 0, 0, 0.8)' }}>
+                {note}
+              </span>
+            )}
+          </div>
         </div>
       );
     }
@@ -213,10 +220,43 @@ export default function Fretboard({
             })}
           </svg>
           {/* Center text */}
-          <div className="absolute inset-0 flex items-center justify-center z-[31]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center z-[31]">
             <span className={`text-xs font-bold text-white ${isHidden ? 'opacity-30' : ''}`} style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
               {showNoteNames ? note : displayValue}
             </span>
+            {!showNoteNames && displayValue !== note && (
+              <span className={`text-[8px] font-medium text-white opacity-75 ${isHidden ? 'opacity-20' : ''}`} style={{ textShadow: '0 1px 2px rgba(0, 0, 0, 0.8)' }}>
+                {note}
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    // Overlay exists but no degrees for coloring (e.g., progression chord non-scale notes)
+    // Still render these notes so they appear on the fretboard
+    if (overlay && degreesForColoring.length === 0) {
+      // Use a neutral color for non-scale notes that are part of progression chords
+      const isRoot = overlay.type === 'root';
+      return (
+        <div
+          className={`note-dot absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full flex items-center justify-center z-[30] transition-all hover:scale-110 ${isRoot ? 'bg-purple-600 ring-2 ring-purple-700 ring-offset-1' : 'bg-purple-500'} ${isHidden ? 'opacity-30' : ''} ${opacityClass}`}
+          style={{
+            width: isEmphasized ? '36px' : '32px',
+            height: isEmphasized ? '36px' : '32px',
+          }}
+          title={tooltipText || note}
+        >
+          <div className="flex flex-col items-center">
+            <span className="text-sm font-bold text-white drop-shadow-lg" style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>
+              {showNoteNames ? note : displayValue}
+            </span>
+            {!showNoteNames && displayValue !== note && (
+              <span className="text-[10px] font-medium text-white opacity-75 drop-shadow-lg" style={{ textShadow: '0 1px 2px rgba(0, 0, 0, 0.8)' }}>
+                {note}
+              </span>
+            )}
           </div>
         </div>
       );
@@ -240,9 +280,16 @@ export default function Fretboard({
           }}
           title={tooltipText}
         >
-          <span className={`text-xs font-medium ${scaleDegreeColors ? 'text-white' : 'text-gray-700'}`} style={{ textShadow: scaleDegreeColors ? '0 1px 3px rgba(0, 0, 0, 0.8)' : '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
-            {showNoteNames ? note : displayValue}
-          </span>
+          <div className="flex flex-col items-center">
+            <span className={`text-xs font-medium ${scaleDegreeColors ? 'text-white' : 'text-gray-700'}`} style={{ textShadow: scaleDegreeColors ? '0 1px 3px rgba(0, 0, 0, 0.8)' : '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
+              {showNoteNames ? note : displayValue}
+            </span>
+            {!showNoteNames && displayValue !== note && (
+              <span className={`text-[8px] font-medium ${scaleDegreeColors ? 'text-white opacity-75' : 'text-gray-600 opacity-75'}`} style={{ textShadow: scaleDegreeColors ? '0 1px 2px rgba(0, 0, 0, 0.8)' : '0 1px 2px rgba(255, 255, 255, 0.8)' }}>
+                {note}
+              </span>
+            )}
+          </div>
         </div>
       );
     }
@@ -254,7 +301,17 @@ export default function Fretboard({
   const getDisplayValue = (position: FretboardPosition): string => {
     const note = getNoteAtPosition(tuning, position);
     const degree = getScaleDegree(note, keyContext);
-    return degree !== null ? String(degree) : note;
+    if (degree !== null) {
+      return String(degree);
+    }
+    // Note not in scale - get decimal degree and convert to sharp notation
+    const decimalDegree = getScaleDegreeWithDecimal(note, keyContext);
+    if (decimalDegree !== null) {
+      const lowerDegree = Math.floor(decimalDegree);
+      return `${lowerDegree}#`;
+    }
+    // Fallback: show note name
+    return note;
   };
 
   // Calculate fret width

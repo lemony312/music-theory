@@ -3,9 +3,11 @@
 import { useState, useMemo, useEffect } from 'react';
 import type { NoteName, ScaleType, ChordType, ScaleDegree, Key, Chord } from '@/music/types';
 import type { Overlay } from '@/music/overlays';
+import type { GeneratedChord } from '@/music/progressionGenerator';
 import { STANDARD_TUNING } from '@/music/tuning';
 import { generateScale } from '@/music/scales';
-import { generateFretboardNotes } from '@/music/fretboard';
+import { generateFretboardNotes, getNoteAtPosition } from '@/music/fretboard';
+import { getScaleDegree } from '@/music/degrees';
 import { createScaleOverlay, createMultiChordOverlay, combineOverlays, createScaleDegreeOverlay, parseScaleDegreeGroups, createScaleDegreeGroupOverlay } from '@/music/overlays';
 import { getChordByDegree, generateDiatonicTriads, generateDiatonicSevenths, getChordDegrees } from '@/music/chords';
 import KeyControls from '@/ui/KeyControls';
@@ -14,7 +16,7 @@ import ChordControls from '@/ui/ChordControls';
 import ScaleDegreeInput from '@/ui/ScaleDegreeInput';
 import Fretboard from '@/ui/Fretboard';
 import Legend from '@/ui/Legend';
-import SelectedChordsPanel from '@/ui/SelectedChordsPanel';
+import ChordsAndProgressionPanel from '@/ui/ChordsAndProgressionPanel';
 
 export default function Home() {
   // Default state: C major key context
@@ -28,6 +30,8 @@ export default function Home() {
   const [scaleDegreeInput, setScaleDegreeInput] = useState<string>('');
   const [showOnlyCustomGroups, setShowOnlyCustomGroups] = useState(false);
   const [enableCustomHighlight, setEnableCustomHighlight] = useState(true);
+  const [selectedProgressionChords, setSelectedProgressionChords] = useState<Set<string>>(new Set());
+  const [progressionChordsMap, setProgressionChordsMap] = useState<Map<string, GeneratedChord>>(new Map());
 
   const key: Key = useMemo(() => ({ root: keyRoot, scale: scaleType }), [keyRoot, scaleType]);
 
@@ -79,13 +83,77 @@ export default function Home() {
     return parseScaleDegreeGroups(scaleDegreeInput);
   }, [scaleDegreeInput]);
 
+  // Create overlays for progression chords (to highlight notes including sharps/flats)
+  const progressionChordOverlays = useMemo(() => {
+    if (showOnlyCustomGroups || selectedProgressionChords.size === 0) {
+      return [];
+    }
+    
+    const overlays: Overlay[] = [];
+    const allProgressionNotes = new Set<NoteName>();
+    const rootNotes = new Set<NoteName>();
+    
+    // Collect all notes from selected progression chords
+    for (const chordId of selectedProgressionChords) {
+      const genChord = progressionChordsMap.get(chordId);
+      if (genChord) {
+        // Add all notes from this chord
+        for (const note of genChord.chord.notes) {
+          allProgressionNotes.add(note);
+        }
+        // Track root notes
+        rootNotes.add(genChord.chord.root);
+      }
+    }
+    
+    // Create a map from note to the related degree of its chord (for coloring)
+    const noteToRelatedDegree = new Map<NoteName, ScaleDegree>();
+    for (const chordId of selectedProgressionChords) {
+      const genChord = progressionChordsMap.get(chordId);
+      if (genChord && genChord.relatedDegree !== null && genChord.relatedDegree >= 1 && genChord.relatedDegree <= 7) {
+        // Map all notes in this chord to the related degree for consistent coloring
+        for (const note of genChord.chord.notes) {
+          noteToRelatedDegree.set(note, genChord.relatedDegree as ScaleDegree);
+        }
+      }
+    }
+    
+    // Create overlays for notes that belong to progression chords
+    // This ensures non-scale notes (like C# in A7/V7/ii, D# and F# in B7) are highlighted
+    for (const position of positions) {
+      const note = getNoteAtPosition(STANDARD_TUNING, position);
+      
+      if (allProgressionNotes.has(note)) {
+        const isRoot = rootNotes.has(note);
+        // Get scale degree if the note is in scale
+        const noteScaleDegree = getScaleDegree(note, key);
+        // Get the related degree for this chord (for consistent coloring across all notes)
+        const relatedDegree = noteToRelatedDegree.get(note);
+        
+        overlays.push({
+          position,
+          type: isRoot ? 'root' : 'chord',
+          note,
+          // Use chordDegrees to store the related degree so all notes in the chord get the same color
+          // This ensures non-scale notes (like C#) get the same color as the chord
+          chordDegrees: relatedDegree !== undefined ? new Set([relatedDegree]) : undefined,
+          // Set scaleDegrees if note is in scale (for proper degree-based coloring when in scale)
+          scaleDegrees: noteScaleDegree !== null ? new Set([noteScaleDegree as ScaleDegree]) : undefined,
+        });
+      }
+    }
+    
+    return overlays;
+  }, [selectedProgressionChords, progressionChordsMap, positions, showOnlyCustomGroups, key]);
+
   // Create overlays for ALL scale notes in the current range (not just 3NPS)
   // This ensures color coding works when frets are expanded
   const overlays = useMemo(() => {
     const scaleOverlays = createScaleOverlay(STANDARD_TUNING, scaleNotes, positions);
     
     // Only include chord overlays if not showing only custom groups
-    const chordOverlays = (!showOnlyCustomGroups && activeChords.size > 0)
+    // But exclude chord overlays if we have progression chords selected (progression chords take precedence)
+    const chordOverlays = (!showOnlyCustomGroups && activeChords.size > 0 && selectedProgressionChords.size === 0)
       ? createMultiChordOverlay(STANDARD_TUNING, activeChords, positions, key)
       : [];
     
@@ -94,9 +162,10 @@ export default function Home() {
       ? createScaleDegreeGroupOverlay(STANDARD_TUNING, scaleDegreeGroups, positions, key)
       : [];
     
-    const allOverlays = [...scaleOverlays, ...chordOverlays, ...scaleDegreeOverlays];
+    // Put progression chord overlays LAST so they take precedence when combined
+    const allOverlays = [...scaleOverlays, ...chordOverlays, ...scaleDegreeOverlays, ...progressionChordOverlays];
     return combineOverlays(allOverlays);
-  }, [scaleNotes, activeChords, positions, key, startFret, endFret, scaleDegreeGroups, showOnlyCustomGroups, enableCustomHighlight]);
+  }, [scaleNotes, activeChords, positions, key, startFret, endFret, scaleDegreeGroups, showOnlyCustomGroups, enableCustomHighlight, progressionChordOverlays, selectedProgressionChords]);
 
   const handleFretRangeChange = (start: number, end: number) => {
     setStartFret(start);
@@ -173,7 +242,7 @@ export default function Home() {
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6">
-          <SelectedChordsPanel
+          <ChordsAndProgressionPanel
             chords={diatonicChords}
             activeDegrees={activeDegrees}
             onChordSelect={(degree) => {
@@ -186,7 +255,24 @@ export default function Home() {
               }
               setActiveDegrees(newDegrees);
             }}
+            onProgressionChordSelect={(chord, isSelected) => {
+              if (isSelected) {
+                setProgressionChordsMap(prev => {
+                  const newMap = new Map(prev);
+                  newMap.set(chord.id, chord);
+                  return newMap;
+                });
+                setSelectedProgressionChords(prev => new Set(prev).add(chord.id));
+              } else {
+                setSelectedProgressionChords(prev => {
+                  const newSet = new Set(prev);
+                  newSet.delete(chord.id);
+                  return newSet;
+                });
+              }
+            }}
             keyContext={key}
+            chordType={chordType}
           />
         </div>
       </div>
