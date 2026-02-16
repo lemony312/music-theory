@@ -46,3 +46,5 @@ export function areNotesEqual(note1: NoteName, note2: NoteName): boolean {
   return getNoteIndex(note1) === getNoteIndex(note2);
 }
 
+
+

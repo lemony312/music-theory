@@ -69,3 +69,5 @@ export function isDominant(degree: number, scaleType: ScaleType): boolean {
   return getHarmonyFunction(degree, scaleType) === 'dominant';
 }
 
+
+

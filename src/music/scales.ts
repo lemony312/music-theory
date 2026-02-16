@@ -89,3 +89,5 @@ export function getRelativeMajor(minorRoot: NoteName): NoteName {
   return applyInterval(minorRoot, 'major3');
 }
 
+
+
