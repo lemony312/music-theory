@@ -11,6 +11,7 @@ import { generateProgression } from '@/music/progressionGenerator';
 import { getSecondaryDominantsForKey } from '@/music/secondaryDominants';
 import { getNextFifth, getPrevFifth, getKeySignatureNotes } from '@/music/circleOfFifths';
 import CircleOfFifths from '@/ui/CircleOfFifths';
+import ExplorerContent from '@/ui/ExplorerContent';
 
 
 type SecondaryDominantsAndKeyChangeProps = {
@@ -115,7 +116,7 @@ type ChordsAndProgressionPanelProps = {
   chordType: ChordType;
 };
 
-type TabType = 'chords' | 'progression' | 'circle' | 'secondary';
+type TabType = 'chords' | 'progression' | 'circle' | 'secondary' | 'explorer';
 
 export default function ChordsAndProgressionPanel({
   chords,
@@ -410,7 +411,8 @@ export default function ChordsAndProgressionPanel({
     { id: 'chords', label: 'Diatonic Chords' },
     { id: 'progression', label: 'Progression Generator' },
     { id: 'circle', label: 'Circle of 5ths' },
-    { id: 'secondary', label: 'Secondary Dominants & Key Change' }
+    { id: 'secondary', label: 'Secondary Dominants & Key Change' },
+    { id: 'explorer', label: 'Explorer' }
   ];
   
   const currentTabIndex = tabs.findIndex(tab => tab.id === activeTab);
@@ -762,14 +764,21 @@ export default function ChordsAndProgressionPanel({
               onKeyChange?.(root, scale);
             }}
           />
-        ) : (
+        ) : activeTab === 'secondary' ? (
           /* Secondary Dominants & Key Change */
           <SecondaryDominantsAndKeyChangeContent
             keyContext={keyContext}
             onKeyChange={onKeyChange}
             onDiagramChordSelect={(chord) => onDiagramChordSelect?.(chord)}
           />
-        )}
+        ) : activeTab === 'explorer' ? (
+          <ExplorerContent
+            keyContext={keyContext}
+            onKeyChange={onKeyChange}
+            onDiagramChordSelect={onDiagramChordSelect}
+            chordType={chordType}
+          />
+        ) : null}
         </div>
       </div>
     </div>
