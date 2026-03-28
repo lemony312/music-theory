@@ -2,10 +2,11 @@
 
 import type { Tuning, FretboardPosition, Key, NoteName, Chord, ScaleDegree } from '@/music/types';
 import type { Overlay } from '@/music/overlays';
-import { SCALE_DEGREE_COLORS } from '@/music/overlays';
+import { SCALE_DEGREE_COLORS } from '@/ui/colors';
 import { getNoteAtPosition } from '@/music/fretboard';
 import { getScaleDegree, getScaleDegreeWithDecimal } from '@/music/degrees';
 import { generateScale } from '@/music/scales';
+import { getDegreeLabel } from '@/music/notation';
 
 type FretboardProps = {
   tuning: Tuning;
@@ -48,7 +49,7 @@ export default function Fretboard({
   };
 
   const getChordLabel = (degree: ScaleDegree): string => {
-    return degree === 1 ? 'I' : degree === 2 ? 'ii' : degree === 3 ? 'iii' : degree === 4 ? 'IV' : degree === 5 ? 'V' : degree === 6 ? 'vi' : 'vii°';
+    return getDegreeLabel(degree, { forScale: true, scaleType: keyContext.scale });
   };
 
   // Check if a fret should have a dot marker (standard positions: 3, 5, 7, 9, 12)

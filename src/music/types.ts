@@ -4,11 +4,6 @@
 
 export type NoteName = 'C' | 'C#' | 'D' | 'D#' | 'E' | 'F' | 'F#' | 'G' | 'G#' | 'A' | 'A#' | 'B';
 
-export type Note = {
-  name: NoteName;
-  octave: number;
-};
-
 export type Interval = 
   | 'unison' 
   | 'minor2' 
@@ -53,6 +48,25 @@ export type Tuning = {
 export type FretboardPosition = {
   string: number; // 0-indexed, 0 = lowest string
   fret: number;
+};
+
+/** Per-string: 'x' = mute, 0 = open, 1+ = fret. Low E (string 0) to high E (string 5). */
+export type ChordShapeString = 'x' | 0 | number;
+
+/** Style hint for chord shape: pop/rock (open, CAGED) vs jazz (movable 4-note voicings). */
+export type ChordShapeStyle = 'pop' | 'jazz';
+
+export type ChordShape = {
+  /** One per string, low E to high E */
+  strings: [ChordShapeString, ChordShapeString, ChordShapeString, ChordShapeString, ChordShapeString, ChordShapeString];
+  /** If set, diagram shows from this fret (e.g. 5 for "fr. 5") */
+  startFret?: number;
+  /** Which string has the root (0–5) for styling */
+  rootString?: number;
+  /** Human label for this variant, e.g. "Root on 6th" */
+  variantLabel?: string;
+  /** Optional: pop (open/barre) vs jazz (movable voicing) for grouping/badges */
+  style?: ChordShapeStyle;
 };
 
 export type FretboardNote = {
