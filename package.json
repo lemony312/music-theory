@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest",
-    "test:ui": "vitest --ui"
+    "test:ui": "vitest --ui",
+    "generate-chords": "npx tsx scripts/generate-chord-svgs.ts"
   },
   "dependencies": {
     "next": "^14.2.0",

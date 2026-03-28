@@ -173,14 +173,13 @@ export function getScalePositions(
   endFret: number
 ): FretboardPosition[] {
   const positions: FretboardPosition[] = [];
-  const NOTE_ORDER: NoteName[] = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   
   // Create a set of scale note indices for quick lookup
-  const scaleNoteIndices = new Set(scaleNotes.map(note => NOTE_ORDER.indexOf(note)));
+  const scaleNoteIndices = new Set(scaleNotes.map(note => getNoteIndex(note)));
   
   for (let stringIndex = 0; stringIndex < tuning.strings.length; stringIndex++) {
     const openNote = tuning.strings[stringIndex];
-    const openNoteIndex = NOTE_ORDER.indexOf(openNote);
+    const openNoteIndex = getNoteIndex(openNote);
     
     for (let fret = startFret; fret <= endFret; fret++) {
       const noteIndex = (openNoteIndex + fret) % 12;

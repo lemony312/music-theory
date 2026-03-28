@@ -21,7 +21,7 @@ describe('Positions', () => {
     it('should get Aeolian position notes from A natural minor key', () => {
       const key: Key = { root: 'A', scale: 'naturalMinor' };
       const scaleNotes = getPositionScaleNotes(key, 'aeolian');
-      // A natural minor's relative major is C, so Aeolian from C major is A natural minor
+      // Aeolian of relative major (C) = A natural minor scale
       expect(scaleNotes).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
     });
   });

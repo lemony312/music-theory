@@ -2,6 +2,7 @@ import type { NoteName, Chord, ChordQuality, ChordType, Key, ScaleType } from '.
 import { generateScale, getRelativeMinor, getRelativeMajor } from './scales';
 import { applyInterval } from './intervals';
 import { getScaleDegree } from './degrees';
+import { getDegreeLabel } from './notation';
 
 /**
  * Pure functions for chord generation
@@ -50,6 +51,20 @@ export function generateSeventh(root: NoteName, quality: ChordQuality): Chord {
   return {
     root,
     quality,
+    type: 'seventh',
+    notes: [...triad.notes, seventh],
+  };
+}
+
+/**
+ * Generate a dominant 7th chord (major triad + minor 7th), e.g. G7 in any key.
+ */
+export function generateDominantSeventh(root: NoteName): Chord {
+  const triad = generateTriad(root, 'major');
+  const seventh = applyInterval(root, 'minor7');
+  return {
+    root,
+    quality: 'major',
     type: 'seventh',
     notes: [...triad.notes, seventh],
   };
@@ -142,15 +157,7 @@ export function getChordByDegree(key: Key, degree: number, chordType: ChordType)
                           (key.scale === 'naturalMinor' && degree === 7);
     
     if (isDominant7th) {
-      // Dominant 7th: major triad + minor 7th
-      const triad = generateTriad(root, 'major');
-      const seventh = applyInterval(root, 'minor7');
-      return {
-        root,
-        quality: 'major', // Still major quality for the triad
-        type: 'seventh',
-        notes: [...triad.notes, seventh],
-      };
+      return generateDominantSeventh(root);
     } else {
       const quality = getDiatonicSeventhQuality(degree, key.scale);
       return generateSeventh(root, quality);
@@ -176,31 +183,6 @@ export type DiatonicChord = {
   quality: ChordQuality;
   type: ChordType;
 };
-
-/**
- * Get Roman numeral for a scale degree
- */
-function getRomanNumeral(degree: number, quality: ChordQuality, type: ChordType, scaleType: ScaleType): string {
-  const isMajor = scaleType === 'major';
-  const numerals = isMajor 
-    ? ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°']
-    : ['i', 'ii°', 'III', 'iv', 'v', 'VI', 'VII'];
-  
-  let numeral = numerals[degree - 1];
-  
-  if (type === 'seventh') {
-    // Add 7th chord symbols
-    if (isMajor) {
-      const seventhSymbols = ['maj7', '7', '7', 'maj7', '7', '7', 'ø7'];
-      numeral = numeral.replace('°', '') + seventhSymbols[degree - 1];
-    } else {
-      const seventhSymbols = ['7', 'ø7', 'maj7', '7', '7', 'maj7', '7'];
-      numeral = numeral.replace('°', '') + seventhSymbols[degree - 1];
-    }
-  }
-  
-  return numeral;
-}
 
 /**
  * Get diatonic chords for a key
@@ -261,7 +243,7 @@ export function getDiatonicChords(key: Key, scaleType: ScaleType, chordSet: Chor
       })
       .filter((deg): deg is number => deg !== null);
     
-    const romanNumeral = getRomanNumeral(degree, chord.quality, chordSet, scaleType);
+    const romanNumeral = getDegreeLabel(degree, { scaleType, chordType: chordSet });
     
     chords.push({
       romanNumeral,

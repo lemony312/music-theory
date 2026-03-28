@@ -76,17 +76,17 @@ export function generateScale(root: NoteName, type: ScaleType): NoteName[] {
 }
 
 /**
- * Get the relative minor of a major key
+ * Get the relative minor of a major key (scale degree 6 of the major scale = major 6th up).
  */
 export function getRelativeMinor(majorRoot: NoteName): NoteName {
-  return applyInterval(majorRoot, 'minor3');
+  return applyInterval(majorRoot, 'major6');
 }
 
 /**
- * Get the relative major of a minor key
+ * Get the relative major of a minor key (minor 3rd up from minor root).
  */
 export function getRelativeMajor(minorRoot: NoteName): NoteName {
-  return applyInterval(minorRoot, 'major3');
+  return applyInterval(minorRoot, 'minor3');
 }
 
 
