@@ -1,10 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { NoteName, ScaleType, Key, ChordType, Chord } from '@/music/types';
+import type { NoteName, ScaleType, Key, ChordType, Chord, Mode } from '@/music/types';
 import ExplorerBreadcrumb from '@/ui/ExplorerBreadcrumb';
 import type { FocusNode } from '@/ui/ExplorerBreadcrumb';
 import KeyFocusView from '@/ui/KeyFocusView';
+import ModeFocusView from '@/ui/ModeFocusView';
+import ChordFocusView from '@/ui/ChordFocusView';
+import ProgressionTemplatesView from '@/ui/ProgressionTemplatesView';
 
 type Props = {
   keyContext: Key;
@@ -55,12 +58,49 @@ export default function ExplorerContent({
       {currentNode.kind === 'key' && (
         <KeyFocusView
           keyContext={currentKeyContext}
+          chordType={chordType}
+          onNavigate={handleNavigate}
+          onKeyChange={onKeyChange}
+          onDiagramChordSelect={onDiagramChordSelect}
+        />
+      )}
+
+      {currentNode.kind === 'mode' && (
+        <ModeFocusView
+          root={currentNode.root as NoteName}
+          mode={currentNode.mode as Mode}
+          parentKey={{
+            root: currentNode.parentKey.root as NoteName,
+            scale: currentNode.parentKey.scale as ScaleType,
+          }}
           onNavigate={handleNavigate}
           onKeyChange={onKeyChange}
         />
       )}
 
-      {/* Mode and Chord views will be added in later phases */}
+      {currentNode.kind === 'chord' && (
+        <ChordFocusView
+          chord={currentNode.chord}
+          degree={currentNode.degree}
+          inKey={{
+            root: currentNode.inKey.root as NoteName,
+            scale: currentNode.inKey.scale as ScaleType,
+          }}
+          chordType={chordType}
+          onNavigate={handleNavigate}
+          onKeyChange={onKeyChange}
+          onDiagramChordSelect={onDiagramChordSelect}
+        />
+      )}
+
+      {currentNode.kind === 'progressions' && currentNode.subKind === 'templates' && (
+        <ProgressionTemplatesView
+          keyContext={currentKeyContext}
+          chordType={chordType}
+          onDiagramChordSelect={onDiagramChordSelect}
+          onNavigate={handleNavigate}
+        />
+      )}
     </div>
   );
 }

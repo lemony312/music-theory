@@ -6,7 +6,8 @@ import { formatChordNameShort } from '@/music/notation';
 export type FocusNode =
   | { kind: 'key'; root: string; scale: string }
   | { kind: 'mode'; root: string; mode: string; parentKey: { root: string; scale: string } }
-  | { kind: 'chord'; chord: Chord; degree: number; inKey: { root: string; scale: string } };
+  | { kind: 'chord'; chord: Chord; degree: number; inKey: { root: string; scale: string } }
+  | { kind: 'progressions'; subKind: 'templates' };
 
 type Props = {
   stack: FocusNode[];
@@ -21,6 +22,10 @@ function formatNodeLabel(node: FocusNode): string {
   if (node.kind === 'mode') {
     const modeLabel = node.mode.charAt(0).toUpperCase() + node.mode.slice(1);
     return `${node.root} ${modeLabel}`;
+  }
+  if (node.kind === 'progressions') {
+    if (node.subKind === 'templates') return 'Progression Templates';
+    return 'Progressions';
   }
   // chord
   return formatChordNameShort(node.chord);
