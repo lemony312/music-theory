@@ -40,33 +40,99 @@ const STRING_TUPLE = (a: ChordShapeString, b: ChordShapeString, c: ChordShapeStr
  * Pop: open/barre CAGED-style. Jazz: movable 4-note voicings (root 6 and 5).
  */
 const SHAPE_BANK: Record<ShapeBankKey, ShapeTemplate[]> = {
+  /* ── Major triads ─────────────────────────────────────────────────── */
   [key('major', 'triad')]: [
-    { templateRoot: 'E', variantLabel: 'Root on 6th', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 1, 0, 0), rootString: 0 } },
-    { templateRoot: 'A', variantLabel: 'Root on 5th', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 2, 0), rootString: 1 } },
+    // E-form: E major [0,2,2,1,0,0] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 1, 0, 0), rootString: 0 } },
+    // A-form: A major [x,0,2,2,2,0] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 2, 0), rootString: 1 } },
+    // C-form: C major [x,3,2,0,1,0] — root on 5th
+    { templateRoot: 'C', variantLabel: 'C-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 3, 2, 0, 1, 0), rootString: 1 } },
+    // G-form: G major [3,2,0,0,0,3] — root on 6th
+    { templateRoot: 'G', variantLabel: 'G-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(3, 2, 0, 0, 0, 3), rootString: 0 } },
+    // D-form: D major [x,x,0,2,3,2] — root on 4th
+    { templateRoot: 'D', variantLabel: 'D-form (root 4)', style: 'pop', shape: { strings: STRING_TUPLE('x', 'x', 0, 2, 3, 2), rootString: 2 } },
   ],
+  /* ── Minor triads ─────────────────────────────────────────────────── */
   [key('minor', 'triad')]: [
-    { templateRoot: 'E', variantLabel: 'Root on 6th', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 0, 0, 0), rootString: 0 } },
-    { templateRoot: 'A', variantLabel: 'Root on 5th', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 1, 0), rootString: 1 } },
+    // E-form: Em [0,2,2,0,0,0] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 0, 0, 0), rootString: 0 } },
+    // A-form: Am [x,0,2,2,1,0] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 1, 0), rootString: 1 } },
+    // D-form: Dm [x,x,0,2,3,1] — root on 4th
+    { templateRoot: 'D', variantLabel: 'D-form (root 4)', style: 'pop', shape: { strings: STRING_TUPLE('x', 'x', 0, 2, 3, 1), rootString: 2 } },
   ],
+  /* ── Diminished triads ────────────────────────────────────────────── */
+  [key('diminished', 'triad')]: [
+    // E-form: Edim (E,G,A#) [0,1,2,0,x,x] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 1, 2, 0, 'x', 'x'), rootString: 0 } },
+    // A-form: Adim (A,C,D#) [x,0,1,2,1,x] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 1, 2, 1, 'x'), rootString: 1 } },
+    // D-form: Ddim (D,F,G#) [x,x,0,1,3,1] — root on 4th
+    { templateRoot: 'D', variantLabel: 'D-form (root 4)', style: 'pop', shape: { strings: STRING_TUPLE('x', 'x', 0, 1, 3, 1), rootString: 2 } },
+  ],
+  /* ── Augmented triads ─────────────────────────────────────────────── */
+  [key('augmented', 'triad')]: [
+    // E-form: Eaug (E,G#,C) [0,3,2,1,1,0] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 3, 2, 1, 1, 0), rootString: 0 } },
+    // A-form: Aaug (A,C#,F) [x,0,3,2,2,1] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 3, 2, 2, 1), rootString: 1 } },
+  ],
+  /* ── Dominant 7ths ────────────────────────────────────────────────── */
   [key('dominant7', 'seventh')]: [
-    { templateRoot: 'E', variantLabel: 'Root on 6th', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 0, 1, 0, 0), rootString: 0 } },
-    { templateRoot: 'A', variantLabel: 'Root on 5th', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 2, 0), rootString: 1 } },
+    // E-form: E7 [0,2,0,1,0,0] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 0, 1, 0, 0), rootString: 0 } },
+    // A-form: A7 [x,0,2,0,2,0] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 2, 0), rootString: 1 } },
+    // C-form: C7 [x,3,2,3,1,0] — root on 5th
     { templateRoot: 'C', variantLabel: 'Open (full)', style: 'pop', shape: { strings: STRING_TUPLE('x', 3, 2, 3, 1, 0), rootString: 1 } },
-    // Jazz movable: G7 3x343x, C7 x3234x (4-note voicings)
+    // D-form: D7 [x,x,0,2,1,2] — root on 4th
+    { templateRoot: 'D', variantLabel: 'D-form (root 4)', style: 'pop', shape: { strings: STRING_TUPLE('x', 'x', 0, 2, 1, 2), rootString: 2 } },
+    // G-form: G7 [3,2,0,0,0,1] — root on 6th
+    { templateRoot: 'G', variantLabel: 'G-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(3, 2, 0, 0, 0, 1), rootString: 0 } },
+    // Jazz movable: G7 3x343x — root on 6th
     { templateRoot: 'G', variantLabel: 'Jazz (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(3, 'x', 3, 4, 3, 'x'), rootString: 0 } },
+    // Jazz movable: C7 x3231x — root on 5th
     { templateRoot: 'C', variantLabel: 'Jazz (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 3, 2, 3, 1, 'x'), rootString: 1 } },
   ],
+  /* ── Major 7ths ───────────────────────────────────────────────────── */
   [key('major', 'seventh')]: [
-    { templateRoot: 'E', variantLabel: 'Root on 6th', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 1, 1, 0, 0), rootString: 0 } },
-    { templateRoot: 'A', variantLabel: 'Root on 5th', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 1, 2, 0), rootString: 1 } },
+    // E-form: Emaj7 [0,2,1,1,0,0] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 1, 1, 0, 0), rootString: 0 } },
+    // A-form: Amaj7 [x,0,2,1,2,0] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 1, 2, 0), rootString: 1 } },
+    // C-form: Cmaj7 [x,3,2,0,0,0] — root on 5th
+    { templateRoot: 'C', variantLabel: 'C-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 3, 2, 0, 0, 0), rootString: 1 } },
+    // D-form: Dmaj7 [x,x,0,2,2,2] — root on 4th
+    { templateRoot: 'D', variantLabel: 'D-form (root 4)', style: 'pop', shape: { strings: STRING_TUPLE('x', 'x', 0, 2, 2, 2), rootString: 2 } },
+    // Jazz: Gmaj7 3x443x — root on 6th
     { templateRoot: 'G', variantLabel: 'Jazz (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(3, 'x', 4, 4, 3, 'x'), rootString: 0 } },
+    // Jazz: Cmaj7 x3545x — root on 5th
     { templateRoot: 'C', variantLabel: 'Jazz (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 3, 5, 4, 5, 'x'), rootString: 1 } },
   ],
+  /* ── Minor 7ths ───────────────────────────────────────────────────── */
   [key('minor', 'seventh')]: [
-    { templateRoot: 'E', variantLabel: 'Root on 6th', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 0, 3, 0), rootString: 0 } },
-    { templateRoot: 'A', variantLabel: 'Root on 5th', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 1, 0), rootString: 1 } },
+    // E-form: Em7 [0,2,2,0,3,0] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 0, 3, 0), rootString: 0 } },
+    // A-form: Am7 [x,0,2,0,1,0] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 1, 0), rootString: 1 } },
+    // D-form: Dm7 [x,x,0,2,1,1] — root on 4th
+    { templateRoot: 'D', variantLabel: 'D-form (root 4)', style: 'pop', shape: { strings: STRING_TUPLE('x', 'x', 0, 2, 1, 1), rootString: 2 } },
+    // Jazz: Gm7 3x333x — root on 6th
     { templateRoot: 'G', variantLabel: 'Jazz (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(3, 'x', 3, 3, 3, 'x'), rootString: 0 } },
+    // Jazz: Cm7 x3x34x — root on 5th
     { templateRoot: 'C', variantLabel: 'Jazz (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 3, 'x', 3, 4, 'x'), rootString: 1 } },
+  ],
+  /* ── Half-diminished 7ths (m7b5) ──────────────────────────────────── */
+  [key('diminished', 'seventh')]: [
+    // E-form: Em7b5 (E,G,A#,D) [0,1,0,0,x,x] — root on 6th
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 1, 0, 0, 'x', 'x'), rootString: 0 } },
+    // A-form: Am7b5 (A,C,D#,G) [x,0,1,0,1,x] — root on 5th
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 1, 0, 1, 'x'), rootString: 1 } },
+    // Jazz: Gm7b5 (G,A#,C#,F) 3x332x — root on 6th
+    { templateRoot: 'G', variantLabel: 'Jazz (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(3, 'x', 3, 3, 2, 'x'), rootString: 0 } },
+    // Jazz: Cm7b5 (C,D#,F#,A#) x3434x — root on 5th
+    { templateRoot: 'C', variantLabel: 'Jazz (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 3, 4, 3, 4, 'x'), rootString: 1 } },
   ],
 };
 
@@ -148,7 +214,9 @@ export function getChordShapesForChord(chord: Chord): ChordShape[] {
     bankKey = key('major', 'seventh');
   } else if (chord.type === 'seventh' && chord.quality === 'minor') {
     bankKey = key('minor', 'seventh');
-  } else if (chord.type === 'triad' && (chord.quality === 'major' || chord.quality === 'minor')) {
+  } else if (chord.type === 'seventh' && chord.quality === 'diminished') {
+    bankKey = key('diminished', 'seventh');
+  } else if (chord.type === 'triad' && (chord.quality === 'major' || chord.quality === 'minor' || chord.quality === 'diminished' || chord.quality === 'augmented')) {
     bankKey = key(chord.quality, 'triad');
   } else {
     return [];

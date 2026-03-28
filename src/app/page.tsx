@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import type { NoteName, ScaleType, ChordType, ScaleDegree, Key, Chord } from '@/music/types';
 import type { Overlay } from '@/music/overlays';
 import type { GeneratedChord } from '@/music/progressionGenerator';
@@ -9,6 +9,8 @@ import { generateScale } from '@/music/scales';
 import { generateFretboardNotes } from '@/music/fretboard';
 import { createScaleOverlay, createMultiChordOverlay, combineOverlays, parseScaleDegreeGroups, createScaleDegreeGroupOverlay, createProgressionChordOverlay } from '@/music/overlays';
 import { getChordByDegree, generateDiatonicTriads, generateDiatonicSevenths, getChordDegrees } from '@/music/chords';
+import { getChordShapesForChord } from '@/music/chordShapes';
+import type { ChordOverlayData } from '@/ui/FretboardChordOverlay';
 import KeyControls from '@/ui/KeyControls';
 import PositionControls from '@/ui/PositionControls';
 import ChordControls from '@/ui/ChordControls';
@@ -16,6 +18,8 @@ import ScaleDegreeInput from '@/ui/ScaleDegreeInput';
 import Fretboard from '@/ui/Fretboard';
 import Legend from '@/ui/Legend';
 import ChordsAndProgressionPanel from '@/ui/ChordsAndProgressionPanel';
+import ChordDiagram from '@/ui/ChordDiagram';
+import { formatChordNameShort } from '@/music/notation';
 
 export default function Home() {
   // Default state: C major key context
@@ -32,7 +36,36 @@ export default function Home() {
   const [selectedProgressionChords, setSelectedProgressionChords] = useState<Set<string>>(new Set());
   const [progressionChordsMap, setProgressionChordsMap] = useState<Map<string, GeneratedChord>>(new Map());
 
+  // Chord diagram selection state — which chord's shapes are displayed
+  const [diagramChord, setDiagramChord] = useState<Chord | null>(null);
+  const [diagramVariantIndex, setDiagramVariantIndex] = useState(0);
+
+
   const key: Key = useMemo(() => ({ root: keyRoot, scale: scaleType }), [keyRoot, scaleType]);
+
+  // Default diagram chord to the I chord when key/chordType changes
+  const defaultChord = useMemo(() => getChordByDegree({ root: keyRoot, scale: scaleType }, 1, chordType), [keyRoot, scaleType, chordType]);
+
+  // The chord whose shapes are shown — defaults to I chord
+  const activeDiagramChord = diagramChord ?? defaultChord;
+
+  // Build chord overlay data from the selected chord
+  const chordOverlay = useMemo((): ChordOverlayData | null => {
+    const rawShapes = getChordShapesForChord(activeDiagramChord);
+    if (rawShapes.length === 0) return null;
+    const shapes = [...rawShapes].sort((a, b) => (a.style === 'jazz' ? 1 : 0) - (b.style === 'jazz' ? 1 : 0));
+    const idx = Math.min(diagramVariantIndex, shapes.length - 1);
+    return { chord: activeDiagramChord, shape: shapes[idx], shapes, variantIndex: idx };
+  }, [activeDiagramChord, diagramVariantIndex]);
+
+  const handleDiagramChordSelect = useCallback((chord: Chord) => {
+    setDiagramChord(chord);
+    setDiagramVariantIndex(0);
+  }, []);
+
+  const handleOverlayVariantChange = useCallback((index: number) => {
+    setDiagramVariantIndex(index);
+  }, []);
 
   // Get scale notes for the key
   const scaleNotes = useMemo(() => {
@@ -185,6 +218,8 @@ export default function Home() {
             scaleNotePositions={scaleNotePositionSet}
             activeChords={activeChords}
             showNoteNames={showNoteNames}
+            chordOverlay={chordOverlay}
+            onOverlayVariantChange={handleOverlayVariantChange}
           />
         </div>
 
@@ -237,10 +272,39 @@ export default function Home() {
               setKeyRoot(root);
               setScaleType(scale);
             }}
+            onDiagramChordSelect={handleDiagramChordSelect}
             keyContext={key}
             chordType={chordType}
           />
         </div>
+
+        {/* Chord Shapes — always visible, click chord cards above to change */}
+        {chordOverlay && (
+          <div className="bg-white rounded-lg shadow-md p-6 mt-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">
+              Chord Shapes — {formatChordNameShort(chordOverlay.chord)}
+            </h2>
+            <p className="text-xs text-gray-500 mb-3">Click a chord card above to view its shapes. Click a shape to show it on the fretboard.</p>
+            <div className="flex gap-4 flex-wrap">
+              {chordOverlay.shapes.map((shape, i) => (
+                <div
+                  key={i}
+                  className={`cursor-pointer rounded-lg border-2 transition-colors ${
+                    i === chordOverlay.variantIndex
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-400'
+                  }`}
+                  onClick={() => handleOverlayVariantChange(i)}
+                >
+                  <ChordDiagram
+                    shape={shape}
+                    label={shape.variantLabel ?? `${shape.style === 'jazz' ? 'Jazz' : 'Pop'} ${i + 1}`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </main>
   );

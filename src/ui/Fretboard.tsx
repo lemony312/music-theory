@@ -7,6 +7,8 @@ import { getNoteAtPosition } from '@/music/fretboard';
 import { getScaleDegree, getScaleDegreeWithDecimal } from '@/music/degrees';
 import { generateScale } from '@/music/scales';
 import { getDegreeLabel } from '@/music/notation';
+import FretboardChordOverlay from '@/ui/FretboardChordOverlay';
+import type { ChordOverlayData } from '@/ui/FretboardChordOverlay';
 
 type FretboardProps = {
   tuning: Tuning;
@@ -17,6 +19,8 @@ type FretboardProps = {
   scaleNotePositions?: Set<string>;
   activeChords?: Map<ScaleDegree, Chord>;
   showNoteNames?: boolean;
+  chordOverlay?: ChordOverlayData | null;
+  onOverlayVariantChange?: (index: number) => void;
 };
 
 export default function Fretboard({
@@ -28,6 +32,8 @@ export default function Fretboard({
   scaleNotePositions,
   activeChords,
   showNoteNames = false,
+  chordOverlay,
+  onOverlayVariantChange,
 }: FretboardProps) {
   const numStrings = tuning.strings.length;
   const numFrets = endFret - startFret + 1;
@@ -367,8 +373,8 @@ export default function Fretboard({
   };
 
   return (
-    <div className="flex flex-col items-center w-full">
-      <div 
+    <div className="flex flex-col items-center w-full relative">
+      <div
         className="fretboard-container relative rounded-lg overflow-hidden shadow-xl"
         style={{ 
           width: `${containerWidth}px`,
@@ -528,6 +534,20 @@ export default function Fretboard({
           })}
         </div>
       </div>
+      {/* Chord shape overlay — rendered as sibling of fretboard-container to avoid overflow-hidden */}
+      {chordOverlay && onOverlayVariantChange && (
+        <div
+          className="absolute inset-0 pointer-events-none z-[40]"
+          style={{ width: `${containerWidth}px` }}
+        >
+          <FretboardChordOverlay
+            overlay={chordOverlay}
+            onVariantChange={onOverlayVariantChange}
+            startFret={startFret}
+            endFret={endFret}
+          />
+        </div>
+      )}
     </div>
   );
 }

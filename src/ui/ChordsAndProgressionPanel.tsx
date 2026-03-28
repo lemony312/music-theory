@@ -10,18 +10,16 @@ import type { ProgressionPreset, ProgressionToggles } from '@/music/progressionR
 import { generateProgression } from '@/music/progressionGenerator';
 import { getSecondaryDominantsForKey } from '@/music/secondaryDominants';
 import { getNextFifth, getPrevFifth, getKeySignatureNotes } from '@/music/circleOfFifths';
-import { getChordShapesForChord } from '@/music/chordShapes';
 import CircleOfFifths from '@/ui/CircleOfFifths';
-import ChordDiagram from '@/ui/ChordDiagram';
 
 
 type SecondaryDominantsAndKeyChangeProps = {
   keyContext: Key;
   onKeyChange?: (root: NoteName, scale: ScaleType) => void;
-  onChordHover?: (chord: Chord | null) => void;
+  onDiagramChordSelect?: (chord: Chord) => void;
 };
 
-function SecondaryDominantsAndKeyChangeContent({ keyContext, onKeyChange, onChordHover }: SecondaryDominantsAndKeyChangeProps) {
+function SecondaryDominantsAndKeyChangeContent({ keyContext, onKeyChange, onDiagramChordSelect }: SecondaryDominantsAndKeyChangeProps) {
   const secondaryDominants = getSecondaryDominantsForKey(keyContext);
   const upFifth = getNextFifth(keyContext.root);
   const downFifth = getPrevFifth(keyContext.root);
@@ -41,9 +39,8 @@ function SecondaryDominantsAndKeyChangeContent({ keyContext, onKeyChange, onChor
             {secondaryDominants.map((entry) => (
               <div
                 key={entry.roman}
-                onMouseEnter={() => onChordHover?.(entry.dominantChord)}
-                onMouseLeave={() => onChordHover?.(null)}
-                className="flex flex-col gap-1.5 p-3 rounded-lg border-2 border-slate-200 bg-slate-50 shadow-sm min-w-[140px]"
+                onClick={() => onDiagramChordSelect?.(entry.dominantChord)}
+                className="flex flex-col gap-1.5 p-3 rounded-lg border-2 border-slate-200 bg-slate-50 shadow-sm min-w-[140px] cursor-pointer hover:bg-slate-100 transition-colors"
               >
                 <div className="font-semibold text-slate-800">{entry.roman}</div>
                 <div className="text-sm font-mono text-slate-700">
@@ -113,6 +110,7 @@ type ChordsAndProgressionPanelProps = {
   onActiveDegreesChange?: (degrees: Set<number>) => void; // Direct set function for tab switching
   onProgressionChordSelect?: (chord: GeneratedChord, isSelected: boolean) => void;
   onKeyChange?: (root: NoteName, scale: ScaleType) => void;
+  onDiagramChordSelect?: (chord: Chord) => void;
   keyContext: Key;
   chordType: ChordType;
 };
@@ -126,6 +124,7 @@ export default function ChordsAndProgressionPanel({
   onActiveDegreesChange,
   onProgressionChordSelect,
   onKeyChange,
+  onDiagramChordSelect,
   keyContext,
   chordType,
 }: ChordsAndProgressionPanelProps) {
@@ -165,62 +164,6 @@ export default function ChordsAndProgressionPanel({
   const [seed, setSeed] = useState<string>('');
   const [seedUsed, setSeedUsed] = useState<string>('');
   const [showSeedInput, setShowSeedInput] = useState<boolean>(false);
-  const [hoveredChord, setHoveredChord] = useState<Chord | null>(null);
-  const [diagramVariantIndex, setDiagramVariantIndex] = useState(0);
-
-  // Delay before showing diagram (avoid jitter on quick mouse pass)
-  const HOVER_SHOW_MS = 400;
-  const HOVER_HIDE_MS = 250;
-  const showTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const clearShowTimeout = () => {
-    if (showTimeoutRef.current != null) {
-      clearTimeout(showTimeoutRef.current);
-      showTimeoutRef.current = null;
-    }
-  };
-  const clearHideTimeout = () => {
-    if (hideTimeoutRef.current != null) {
-      clearTimeout(hideTimeoutRef.current);
-      hideTimeoutRef.current = null;
-    }
-  };
-
-  const handleChordHoverStart = (chord: Chord) => {
-    clearHideTimeout();
-    clearShowTimeout();
-    showTimeoutRef.current = setTimeout(() => {
-      showTimeoutRef.current = null;
-      setHoveredChord(chord);
-    }, HOVER_SHOW_MS);
-  };
-  const handleChordHoverEnd = () => {
-    clearShowTimeout();
-    // Do NOT clear hoveredChord here — only clear when leaving the diagram+content zone
-  };
-  const handleDiagramZoneEnter = () => {
-    clearHideTimeout();
-  };
-  const handleDiagramZoneLeave = () => {
-    clearHideTimeout();
-    hideTimeoutRef.current = setTimeout(() => {
-      hideTimeoutRef.current = null;
-      setHoveredChord(null);
-    }, HOVER_HIDE_MS);
-  };
-
-  // Reset to first shape when hovered chord changes
-  useEffect(() => {
-    setDiagramVariantIndex(0);
-  }, [hoveredChord]);
-
-  useEffect(() => {
-    return () => {
-      clearShowTimeout();
-      clearHideTimeout();
-    };
-  }, []);
   const [generatedProgression, setGeneratedProgression] = useState<{
     chords: GeneratedChord[];
     explanations: Array<{ stepIndex: number | [number, number]; ruleTag: string; humanText: string }>;
@@ -563,65 +506,9 @@ export default function ChordsAndProgressionPanel({
         </button>
       </div>
 
-      {/* Unified zone: diagram + tab content so moving from chord to diagram doesn't hide */}
       <div
         className="min-w-0 overflow-visible"
-        onMouseEnter={handleDiagramZoneEnter}
-        onMouseLeave={handleDiagramZoneLeave}
       >
-        {/* Chord diagram area (hover a chord long enough to show) */}
-        {hoveredChord && (() => {
-          const rawShapes = getChordShapesForChord(hoveredChord);
-          if (rawShapes.length === 0) return null;
-          // Pop first, then Jazz, so familiar shapes appear before jazz voicings
-          const shapes = [...rawShapes].sort((a, b) => {
-            const order = (s: typeof a) => (s.style === 'jazz' ? 1 : 0);
-            return order(a) - order(b);
-          });
-          const safeIndex = Math.min(diagramVariantIndex, Math.max(0, shapes.length - 1));
-          const selectedShape = shapes[safeIndex];
-          const diagramKey = `${hoveredChord.root}-${hoveredChord.quality}-${hoveredChord.type}-${safeIndex}`;
-          return (
-            <div className="flex flex-col items-center gap-2 py-3 px-4 rounded-lg border border-slate-200 bg-slate-50/80 mb-4 shrink-0 overflow-visible">
-              <div className="text-sm font-medium text-slate-700">
-                {formatChordNameShort(hoveredChord)} — chord diagram
-              </div>
-              {shapes.length > 1 ? (
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <span className="text-xs text-slate-500">Shape:</span>
-                  <div className="flex flex-wrap gap-1">
-                    {shapes.map((s, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setDiagramVariantIndex(i)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded border transition-colors ${
-                          i === safeIndex
-                            ? 'bg-blue-500 text-white border-blue-600'
-                            : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'
-                        }`}
-                      >
-                        {s.style === 'jazz' ? (
-                          <span className={i === safeIndex ? 'text-blue-200' : 'text-amber-600'}>Jazz</span>
-                        ) : (
-                          <span className={i === safeIndex ? 'text-blue-200' : 'text-slate-500'}>Pop</span>
-                        )}
-                        <span>{s.variantLabel ?? `Shape ${i + 1}`}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              <ChordDiagram
-                key={diagramKey}
-                shape={selectedShape}
-                label={undefined}
-                maxFrets={5}
-              />
-            </div>
-          );
-        })()}
-
         {/* Tab Content */}
         <div className="min-h-[200px]">
         {activeTab === 'chords' ? (
@@ -637,28 +524,25 @@ export default function ChordsAndProgressionPanel({
                 const degreesDisplay = formatChordDegrees(chordDegrees);
 
                 return (
-                  <div
+                  <button
                     key={degree}
-                    onMouseEnter={() => handleChordHoverStart(chord)}
-                    onMouseLeave={handleChordHoverEnd}
-                    className={`flex flex-col items-center gap-2 px-4 py-3 rounded-lg border-2 transition-colors ${
+                    type="button"
+                    onClick={() => { handleChordsTabChordClick(degree); onDiagramChordSelect?.(chord); }}
+                    className={`flex flex-col items-center gap-2 px-4 py-3 rounded-lg border-2 transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-blue-500 text-white border-blue-600'
                         : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
                     }`}
                   >
-                    <button
-                      onClick={() => handleChordsTabChordClick(degree)}
-                      className="font-semibold text-center"
-                    >
+                    <span className="font-semibold text-center">
                       {chordLabel}
-                    </button>
+                    </span>
                     <div className={`text-lg font-bold font-mono tracking-wider ${
                       isActive ? 'text-blue-100' : 'text-gray-600'
                     }`}>
                       {degreesDisplay}
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -685,9 +569,7 @@ export default function ChordsAndProgressionPanel({
                         <button
                           key={`${chord.id}-${index}`}
                           type="button"
-                          onClick={() => handleProgressionChordClick(chord)}
-                          onMouseEnter={() => handleChordHoverStart(chord.chord)}
-                          onMouseLeave={handleChordHoverEnd}
+                          onClick={() => { handleProgressionChordClick(chord); onDiagramChordSelect?.(chord.chord); }}
                           title={chord.tags.join(', ')}
                           className={`flex flex-col items-center gap-2 px-4 py-3 rounded-lg border-2 transition-colors cursor-pointer ${
                             isActive
@@ -885,10 +767,7 @@ export default function ChordsAndProgressionPanel({
           <SecondaryDominantsAndKeyChangeContent
             keyContext={keyContext}
             onKeyChange={onKeyChange}
-            onChordHover={(chord) => {
-              if (chord) handleChordHoverStart(chord);
-              else handleChordHoverEnd();
-            }}
+            onDiagramChordSelect={(chord) => onDiagramChordSelect?.(chord)}
           />
         )}
         </div>
