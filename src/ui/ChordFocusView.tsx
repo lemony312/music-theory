@@ -10,6 +10,7 @@ import { generateScale } from '@/music/scales';
 import { getScaleDegree } from '@/music/degrees';
 import { getCommonTones, getVoiceLeadingSmoothness, getStepwiseMotions, analyzeGuideTones } from '@/music/voiceLeading';
 import { getChordByDegree } from '@/music/chords';
+import InlineChordDiagram from '@/ui/InlineChordDiagram';
 
 type Props = {
   chord: Chord;
@@ -165,6 +166,9 @@ export default function ChordFocusView({
             {harmonyLabel} Function
           </span>
         </div>
+        <div className="flex justify-center mt-3">
+          <InlineChordDiagram chord={chord} />
+        </div>
       </div>
 
       {/* Diatonic Substitutions */}
@@ -206,6 +210,9 @@ export default function ChordFocusView({
                     <span className="text-xs text-slate-500">
                       Shared: {sub.sharedNotes.join(', ')}
                     </span>
+                    <div className="flex justify-center mt-2">
+                      <InlineChordDiagram chord={sub.chord} />
+                    </div>
                   </div>
                 );
               })}
@@ -252,6 +259,9 @@ export default function ChordFocusView({
                 <span className="text-xs text-slate-500">
                   Tritone (6 semitones) from {chord.root}
                 </span>
+                <div className="flex justify-center mt-2">
+                  <InlineChordDiagram chord={tritoneSub} />
+                </div>
               </div>
             </div>
           )}
@@ -297,6 +307,10 @@ export default function ChordFocusView({
                       </span>
                     </div>
                     <span className="text-sm text-slate-700">{targetChordName}</span>
+
+                    <div className="flex justify-center mt-2">
+                      <InlineChordDiagram chord={analysis.chord} />
+                    </div>
 
                     <div className="text-xs text-slate-600 space-y-1">
                       <div>

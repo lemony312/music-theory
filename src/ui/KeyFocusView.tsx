@@ -11,6 +11,7 @@ import { generateDiatonicTriads, generateDiatonicSevenths } from '@/music/chords
 import { getDegreeLabel, formatChordNameShort } from '@/music/notation';
 import { getHarmonyFunction } from '@/music/harmonyFunctions';
 import { PROGRESSION_TEMPLATES, filterTemplates } from '@/music/progressionTemplates';
+import InlineChordDiagram from '@/ui/InlineChordDiagram';
 
 type Props = {
   keyContext: Key;
@@ -389,6 +390,9 @@ export default function KeyFocusView({
                     </span>
                   </div>
                   <span className="text-sm text-slate-600">{chordName}</span>
+                  <div className="flex justify-center mt-2">
+                    <InlineChordDiagram chord={chord} />
+                  </div>
                 </div>
               );
             })}
