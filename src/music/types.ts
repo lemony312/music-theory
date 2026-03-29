@@ -31,7 +31,7 @@ export type Mode =
   | 'locrian';  // 7
 
 export type ChordQuality = 'major' | 'minor' | 'diminished' | 'augmented';
-export type ChordType = 'triad' | 'seventh';
+export type ChordType = 'triad' | 'seventh' | 'ninth' | 'eleventh' | 'thirteenth' | 'sixth' | 'sus2' | 'sus4' | 'add9' | 'altered';
 
 export type Chord = {
   root: NoteName;

@@ -71,6 +71,145 @@ export function generateDominantSeventh(root: NoteName): Chord {
 }
 
 /**
+ * Generate a 9th chord (root, 3rd, 5th, 7th, 9th).
+ * Major quality → maj9 (root, maj3, P5, maj7, maj9)
+ * Minor quality → m9 (root, min3, P5, min7, maj9)
+ * For dominant 9 (C9), use generateDominantNinth
+ */
+export function generateNinth(root: NoteName, quality: ChordQuality): Chord {
+  const seventh = generateSeventh(root, quality);
+  const ninth = applyInterval(root, 'major2'); // 9th = major 2nd up an octave
+  return {
+    root,
+    quality,
+    type: 'ninth',
+    notes: [...seventh.notes, ninth],
+  };
+}
+
+/**
+ * Generate a dominant 9th chord (major triad + minor 7th + major 9th).
+ * E.g. C9 = C, E, G, Bb, D
+ */
+export function generateDominantNinth(root: NoteName): Chord {
+  const dom7 = generateDominantSeventh(root);
+  const ninth = applyInterval(root, 'major2');
+  return {
+    root,
+    quality: 'major',
+    type: 'ninth',
+    notes: [...dom7.notes, ninth],
+  };
+}
+
+/**
+ * Generate a 6th chord (root, 3rd, 5th, 6th).
+ * Major → C6 (root, maj3, P5, maj6)
+ * Minor → Cm6 (root, min3, P5, maj6)
+ */
+export function generateSixth(root: NoteName, quality: ChordQuality): Chord {
+  const triad = generateTriad(root, quality);
+  const sixth = applyInterval(root, 'major6');
+  return {
+    root,
+    quality,
+    type: 'sixth',
+    notes: [...triad.notes, sixth],
+  };
+}
+
+/**
+ * Generate a sus2 chord (root, major 2nd, perfect 5th).
+ * E.g. Csus2 = C, D, G
+ */
+export function generateSus2(root: NoteName): Chord {
+  const second = applyInterval(root, 'major2');
+  const fifth = applyInterval(root, 'perfect5');
+  return {
+    root,
+    quality: 'major',
+    type: 'sus2',
+    notes: [root, second, fifth],
+  };
+}
+
+/**
+ * Generate a sus4 chord (root, perfect 4th, perfect 5th).
+ * E.g. Csus4 = C, F, G
+ */
+export function generateSus4(root: NoteName): Chord {
+  const fourth = applyInterval(root, 'perfect4');
+  const fifth = applyInterval(root, 'perfect5');
+  return {
+    root,
+    quality: 'major',
+    type: 'sus4',
+    notes: [root, fourth, fifth],
+  };
+}
+
+/**
+ * Generate an add9 chord (root, 3rd, 5th, 9th — NO 7th).
+ * E.g. Cadd9 = C, E, G, D (major), Cmadd9 = C, Eb, G, D (minor)
+ */
+export function generateAdd9(root: NoteName, quality: ChordQuality): Chord {
+  const triad = generateTriad(root, quality);
+  const ninth = applyInterval(root, 'major2'); // 9th = major 2nd
+  return {
+    root,
+    quality,
+    type: 'add9',
+    notes: [...triad.notes, ninth],
+  };
+}
+
+/**
+ * Generate an altered dominant chord.
+ * Alteration types: 'sharp9', 'flat9', 'sharp5', 'flat5'
+ * All are dominant 7th with one altered tone.
+ */
+export function generateAlteredDominant(root: NoteName, alteration: 'sharp9' | 'flat9' | 'sharp5' | 'flat5'): Chord {
+  const triad = generateTriad(root, 'major');
+  const seventh = applyInterval(root, 'minor7');
+
+  let alteredNote: NoteName;
+  switch (alteration) {
+    case 'sharp9': // #9 = 15 semitones = 3 semitones (augmented 2nd, enharmonic to minor 3rd)
+      alteredNote = applyInterval(root, 'minor3');
+      break;
+    case 'flat9': // b9 = 13 semitones = 1 semitone
+      alteredNote = applyInterval(root, 'minor2');
+      break;
+    case 'sharp5': // #5 = augmented 5th = 8 semitones
+      alteredNote = applyInterval(root, 'minor6');
+      // Replace the P5 in triad with #5
+      return {
+        root,
+        quality: 'major',
+        type: 'altered',
+        notes: [root, triad.notes[1], alteredNote, seventh],
+      };
+    case 'flat5': // b5 = diminished 5th = tritone
+      alteredNote = applyInterval(root, 'tritone');
+      // Replace the P5 in triad with b5
+      return {
+        root,
+        quality: 'major',
+        type: 'altered',
+        notes: [root, triad.notes[1], alteredNote, seventh],
+      };
+  }
+
+  // For sharp9 and flat9, add the altered note to the chord
+  return {
+    root,
+    quality: 'major',
+    type: 'altered',
+    notes: [root, triad.notes[1], triad.notes[2], seventh, alteredNote],
+  };
+}
+
+/**
  * Generate a chord based on type
  */
 export function generateChord(root: NoteName, quality: ChordQuality, type: ChordType): Chord {

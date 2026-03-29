@@ -236,5 +236,240 @@ describe('chordShapes', () => {
         assertAllNotesAreChordTones(chord, shapes);
       }
     });
+
+    /* ── Dominant 9th chords ──────────────────────────────────────────── */
+    it('returns shapes for dominant 9th (C9)', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'ninth',
+        notes: ['C', 'E', 'G', 'A#', 'D'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+      expect(shapes.some((s) => s.variantLabel?.includes('E-form'))).toBe(true);
+    });
+
+    it('every note in dominant 9 shapes is a chord tone', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'ninth',
+        notes: ['C', 'E', 'G', 'A#', 'D'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      assertAllNotesAreChordTones(chord, shapes);
+    });
+
+    /* ── Major 9th chords ─────────────────────────────────────────────── */
+    it('returns shapes for major 9th (Cmaj9)', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'ninth',
+        notes: ['C', 'E', 'G', 'B', 'D'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('every note in major 9 shapes is a chord tone', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'ninth',
+        notes: ['C', 'E', 'G', 'B', 'D'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      assertAllNotesAreChordTones(chord, shapes);
+    });
+
+    /* ── Minor 9th chords ─────────────────────────────────────────────── */
+    it('returns shapes for minor 9th (Am9)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'minor',
+        type: 'ninth',
+        notes: ['A', 'C', 'E', 'G', 'B'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('every note in minor 9 shapes is a chord tone', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'minor',
+        type: 'ninth',
+        notes: ['A', 'C', 'E', 'G', 'B'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      assertAllNotesAreChordTones(chord, shapes);
+    });
+
+    /* ── 6th chords ───────────────────────────────────────────────────── */
+    it('returns shapes for major 6th (C6)', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'sixth',
+        notes: ['C', 'E', 'G', 'A'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('returns shapes for minor 6th (Am6)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'minor',
+        type: 'sixth',
+        notes: ['A', 'C', 'E', 'F#'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('every note in 6th chord shapes is a chord tone', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'sixth',
+        notes: ['C', 'E', 'G', 'A'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      assertAllNotesAreChordTones(chord, shapes);
+    });
+
+    /* ── Sus chords ────────────────────────────────────────────────────── */
+    it('returns shapes for sus2 (Asus2)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'sus2',
+        notes: ['A', 'B', 'E'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('returns shapes for sus4 (Asus4)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'sus4',
+        notes: ['A', 'D', 'E'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('every note in sus chord shapes is a chord tone', () => {
+      const sus2: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'sus2',
+        notes: ['A', 'B', 'E'],
+      };
+      const sus4: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'sus4',
+        notes: ['A', 'D', 'E'],
+      };
+      assertAllNotesAreChordTones(sus2, getChordShapesForChord(sus2));
+      assertAllNotesAreChordTones(sus4, getChordShapesForChord(sus4));
+    });
+
+    /* ── Add9 chords ───────────────────────────────────────────────────── */
+    it('returns shapes for add9 (Cadd9)', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'add9',
+        notes: ['C', 'E', 'G', 'D'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('every note in add9 shapes is a chord tone', () => {
+      const chord: Chord = {
+        root: 'C',
+        quality: 'major',
+        type: 'add9',
+        notes: ['C', 'E', 'G', 'D'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      assertAllNotesAreChordTones(chord, shapes);
+    });
+
+    /* ── Altered dominants ────────────────────────────────────────────── */
+    it('returns shapes for 7#9 (E7#9 Hendrix)', () => {
+      const chord: Chord = {
+        root: 'E',
+        quality: 'major',
+        type: 'altered',
+        notes: ['E', 'G#', 'B', 'D', 'G'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+      expect(shapes.some((s) => s.variantLabel?.includes('Hendrix'))).toBe(true);
+    });
+
+    it('returns shapes for 7b9 (A7b9)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'altered',
+        notes: ['A', 'C#', 'E', 'G', 'A#'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('returns shapes for 7#5 (A7#5)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'altered',
+        notes: ['A', 'C#', 'F', 'G'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('returns shapes for 7b5 (A7b5)', () => {
+      const chord: Chord = {
+        root: 'A',
+        quality: 'major',
+        type: 'altered',
+        notes: ['A', 'C#', 'D#', 'G'],
+      };
+      const shapes = getChordShapesForChord(chord);
+      expect(shapes.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('all shapes have valid fret values (no negative, no non-numbers except x)', () => {
+      const testChords: Chord[] = [
+        { root: 'C', quality: 'major', type: 'ninth', notes: ['C', 'E', 'G', 'A#', 'D'] },
+        { root: 'A', quality: 'major', type: 'sixth', notes: ['A', 'C#', 'E', 'F#'] },
+        { root: 'E', quality: 'major', type: 'sus2', notes: ['E', 'F#', 'B'] },
+        { root: 'G', quality: 'major', type: 'add9', notes: ['G', 'B', 'D', 'A'] },
+        { root: 'E', quality: 'major', type: 'altered', notes: ['E', 'G#', 'B', 'D', 'G'] },
+      ];
+
+      for (const chord of testChords) {
+        const shapes = getChordShapesForChord(chord);
+        for (const shape of shapes) {
+          for (const fret of shape.strings) {
+            if (fret === 'x') continue;
+            if (fret === 0) continue;
+            expect(Number(fret)).toBeGreaterThanOrEqual(0);
+            expect(Number(fret)).toBeLessThanOrEqual(24);
+          }
+        }
+      }
+    });
   });
 });

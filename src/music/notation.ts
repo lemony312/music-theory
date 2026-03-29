@@ -113,11 +113,12 @@ export function getQualitySymbol(quality: ChordQuality): string {
 }
 
 /**
- * Short chord name from a Chord object: e.g. "Cmaj7", "Am", "G7", "B°7".
+ * Short chord name from a Chord object: e.g. "Cmaj7", "Am", "G7", "B°7", "C9", "C6", "Csus4".
  * Distinguishes major 7th from dominant 7th by inspecting the 7th interval.
+ * Handles extended chords: 9ths, 6ths, sus2, sus4, add9, altered.
  */
 export function formatChordNameShort(chord: Chord): string {
-  let name = chord.root + getQualitySymbol(chord.quality);
+  let name = chord.root;
 
   if (chord.type === 'seventh') {
     if (chord.quality === 'major' && chord.notes.length === 4) {
@@ -126,8 +127,65 @@ export function formatChordNameShort(chord: Chord): string {
       const interval = ((seventhIdx - rootIdx) % 12 + 12) % 12;
       name += interval === 10 ? '7' : 'maj7';
     } else {
-      name += '7';
+      name += getQualitySymbol(chord.quality) + '7';
     }
+  } else if (chord.type === 'ninth') {
+    // Check if dominant 9th (has minor 7th)
+    if (chord.quality === 'major' && chord.notes.length >= 4) {
+      const rootIdx = getNoteIndex(chord.root);
+      const seventhIdx = getNoteIndex(chord.notes[3]);
+      const interval = ((seventhIdx - rootIdx) % 12 + 12) % 12;
+      if (interval === 10) {
+        name += '9'; // Dominant 9th: C9
+      } else {
+        name += 'maj9'; // Major 9th: Cmaj9
+      }
+    } else if (chord.quality === 'minor') {
+      name += 'm9';
+    } else {
+      name += getQualitySymbol(chord.quality) + '9';
+    }
+  } else if (chord.type === 'sixth') {
+    if (chord.quality === 'major') {
+      name += '6';
+    } else if (chord.quality === 'minor') {
+      name += 'm6';
+    } else {
+      name += getQualitySymbol(chord.quality) + '6';
+    }
+  } else if (chord.type === 'sus2') {
+    name += 'sus2';
+  } else if (chord.type === 'sus4') {
+    name += 'sus4';
+  } else if (chord.type === 'add9') {
+    if (chord.quality === 'major') {
+      name += 'add9';
+    } else if (chord.quality === 'minor') {
+      name += 'm(add9)';
+    } else {
+      name += getQualitySymbol(chord.quality) + '(add9)';
+    }
+  } else if (chord.type === 'altered') {
+    name += '7alt';
+  } else if (chord.type === 'eleventh') {
+    if (chord.quality === 'major') {
+      name += 'maj11';
+    } else if (chord.quality === 'minor') {
+      name += 'm11';
+    } else {
+      name += getQualitySymbol(chord.quality) + '11';
+    }
+  } else if (chord.type === 'thirteenth') {
+    if (chord.quality === 'major') {
+      name += 'maj13';
+    } else if (chord.quality === 'minor') {
+      name += 'm13';
+    } else {
+      name += getQualitySymbol(chord.quality) + '13';
+    }
+  } else {
+    // triad or unknown
+    name += getQualitySymbol(chord.quality);
   }
 
   return name;

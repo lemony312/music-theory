@@ -134,11 +134,97 @@ const SHAPE_BANK: Record<ShapeBankKey, ShapeTemplate[]> = {
     // Jazz: Cm7b5 (C,D#,F#,A#) x3434x — root on 5th
     { templateRoot: 'C', variantLabel: 'Jazz (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 3, 4, 3, 4, 'x'), rootString: 1 } },
   ],
+  /* ── Dominant 9th chords ──────────────────────────────────────────── */
+  [key('dominant9', 'ninth')]: [
+    // E-form: E9 [0,2,0,1,0,2] — root on 6th (E, B, D, G#, B, F#)
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 0, 1, 0, 2), rootString: 0 } },
+    // A-form: A9 [x,0,2,0,2,0] — root on 5th (A, E, G, C#, E) - has all chord tones
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 2, 0), rootString: 1 } },
+    // Jazz root 5: C9 [x,3,2,3,3,3] — movable (C, E, Bb, D, G)
+    { templateRoot: 'C', variantLabel: 'Jazz (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 3, 2, 3, 3, 3), rootString: 1 } },
+  ],
+  /* ── Major 9th chords ─────────────────────────────────────────────── */
+  [key('major', 'ninth')]: [
+    // Root 5: Cmaj9 [x,3,2,0,0,0] — open voicing
+    { templateRoot: 'C', variantLabel: 'C-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 3, 2, 0, 0, 0), rootString: 1 } },
+    // Root 6: Fmaj9 [1,0,3,2,1,0] — full voicing
+    { templateRoot: 'F', variantLabel: 'F-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(1, 0, 3, 2, 1, 0), rootString: 0 } },
+  ],
+  /* ── Minor 9th chords ─────────────────────────────────────────────── */
+  [key('minor', 'ninth')]: [
+    // Root 5: Am9 [x,0,2,4,1,0] — open
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 4, 1, 0), rootString: 1 } },
+    // Root 6: Em9 [0,2,2,0,0,2] — open
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 0, 0, 2), rootString: 0 } },
+  ],
+  /* ── Major 6th chords ─────────────────────────────────────────────── */
+  [key('major', 'sixth')]: [
+    // Root 6: E6 [0,2,2,1,2,0] — E-form
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 1, 2, 0), rootString: 0 } },
+    // Root 5: A6 [x,0,2,2,2,2] — A-form
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 2, 2), rootString: 1 } },
+  ],
+  /* ── Minor 6th chords ─────────────────────────────────────────────── */
+  [key('minor', 'sixth')]: [
+    // Root 6: Em6 [0,2,2,0,2,0] — E-form
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 0, 2, 0), rootString: 0 } },
+    // Root 5: Am6 [x,0,2,2,1,2] — A-form
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 1, 2), rootString: 1 } },
+  ],
+  /* ── Sus2 chords ──────────────────────────────────────────────────── */
+  [key('major', 'sus2')]: [
+    // Root 5: Asus2 [x,0,2,2,0,0] — A-form
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 0, 0), rootString: 1 } },
+    // Root 6: Esus2 [0,2,4,4,0,0] — E-form
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 4, 4, 0, 0), rootString: 0 } },
+  ],
+  /* ── Sus4 chords ──────────────────────────────────────────────────── */
+  [key('major', 'sus4')]: [
+    // Root 5: Asus4 [x,0,2,2,3,0] — A-form
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 0, 2, 2, 3, 0), rootString: 1 } },
+    // Root 6: Esus4 [0,2,2,2,0,0] — E-form
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(0, 2, 2, 2, 0, 0), rootString: 0 } },
+  ],
+  /* ── Add9 chords ──────────────────────────────────────────────────── */
+  [key('major', 'add9')]: [
+    // Root 5: Cadd9 [x,3,2,0,3,0] — C-form
+    { templateRoot: 'C', variantLabel: 'C-form (root 5)', style: 'pop', shape: { strings: STRING_TUPLE('x', 3, 2, 0, 3, 0), rootString: 1 } },
+    // Root 6: Gadd9 [3,0,0,0,0,3] — G-form
+    { templateRoot: 'G', variantLabel: 'G-form (root 6)', style: 'pop', shape: { strings: STRING_TUPLE(3, 0, 0, 0, 0, 3), rootString: 0 } },
+  ],
+  /* ── Altered dominant - 7#9 (Hendrix chord) ───────────────────────── */
+  [key('altered', 'sharp9')]: [
+    // Root 6: E7#9 [0,2,1,2,3,x] — Hendrix
+    { templateRoot: 'E', variantLabel: 'Hendrix (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(0, 2, 1, 2, 3, 'x'), rootString: 0 } },
+    // Root 5: A7#9 [x,0,2,0,2,3] — movable
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 2, 3), rootString: 1 } },
+  ],
+  /* ── Altered dominant - 7b9 ───────────────────────────────────────── */
+  [key('altered', 'flat9')]: [
+    // Root 6: E7b9 [0,2,0,1,0,1] — classic
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(0, 2, 0, 1, 0, 1), rootString: 0 } },
+    // Root 5: A7b9 [x,0,2,0,2,1] — movable
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 0, 2, 0, 2, 1), rootString: 1 } },
+  ],
+  /* ── Altered dominant - 7#5 ───────────────────────────────────────── */
+  [key('altered', 'sharp5')]: [
+    // Root 5: A7#5 [x,0,3,0,2,1] — movable
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 0, 3, 0, 2, 1), rootString: 1 } },
+    // Root 6: E7#5 [0,2,1,1,3,x] — E-form
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(0, 2, 1, 1, 3, 'x'), rootString: 0 } },
+  ],
+  /* ── Altered dominant - 7b5 ───────────────────────────────────────── */
+  [key('altered', 'flat5')]: [
+    // Root 5: A7b5 [x,0,1,2,2,3] — movable
+    { templateRoot: 'A', variantLabel: 'A-form (root 5)', style: 'jazz', shape: { strings: STRING_TUPLE('x', 0, 1, 2, 2, 3), rootString: 1 } },
+    // Root 6: E7b5 [0,2,0,2,3,x] — E-form
+    { templateRoot: 'E', variantLabel: 'E-form (root 6)', style: 'jazz', shape: { strings: STRING_TUPLE(0, 2, 0, 2, 3, 'x'), rootString: 0 } },
+  ],
 };
 
 /** True if chord has minor 7th (dominant 7 or min7). */
 function hasMinorSeventh(chord: Chord): boolean {
-  if (chord.notes.length !== 4) return false;
+  if (chord.notes.length < 4) return false;
   const rootIndex = getNoteIndex(chord.root);
   const seventhIndex = getNoteIndex(chord.notes[3]);
   const interval = ((seventhIndex - rootIndex) % 12 + 12) % 12;
@@ -148,6 +234,28 @@ function hasMinorSeventh(chord: Chord): boolean {
 /** True when chord is dominant 7 (major triad + b7). */
 function isDominantSeventh(chord: Chord): boolean {
   return chord.type === 'seventh' && chord.quality === 'major' && hasMinorSeventh(chord);
+}
+
+/** True when chord is dominant 9 (major triad + b7 + 9). */
+function isDominantNinth(chord: Chord): boolean {
+  return chord.type === 'ninth' && chord.quality === 'major' && hasMinorSeventh(chord);
+}
+
+/** Detect alteration type for altered dominant chords by analyzing intervals. */
+function getAlterationType(chord: Chord): 'sharp9' | 'flat9' | 'sharp5' | 'flat5' | null {
+  if (chord.type !== 'altered') return null;
+  const rootIndex = getNoteIndex(chord.root);
+
+  // Check each note for alterations
+  for (const note of chord.notes) {
+    const interval = ((getNoteIndex(note) - rootIndex) % 12 + 12) % 12;
+    if (interval === 3) return 'sharp9'; // #9 = 15 semitones = 3 semitones enharmonic
+    if (interval === 1) return 'flat9';  // b9 = 13 semitones = 1 semitone
+    if (interval === 8) return 'sharp5'; // #5 = 8 semitones
+    if (interval === 6) return 'flat5';  // b5 = 6 semitones (tritone)
+  }
+
+  return null;
 }
 
 /**
@@ -208,6 +316,8 @@ export function fretForNote(openNote: NoteName, targetNote: NoteName): number {
  */
 export function getChordShapesForChord(chord: Chord): ChordShape[] {
   let bankKey: ShapeBankKey;
+
+  // Seventh chords
   if (chord.type === 'seventh' && isDominantSeventh(chord)) {
     bankKey = key('dominant7', 'seventh');
   } else if (chord.type === 'seventh' && chord.quality === 'major') {
@@ -216,7 +326,41 @@ export function getChordShapesForChord(chord: Chord): ChordShape[] {
     bankKey = key('minor', 'seventh');
   } else if (chord.type === 'seventh' && chord.quality === 'diminished') {
     bankKey = key('diminished', 'seventh');
-  } else if (chord.type === 'triad' && (chord.quality === 'major' || chord.quality === 'minor' || chord.quality === 'diminished' || chord.quality === 'augmented')) {
+  }
+  // Ninth chords
+  else if (chord.type === 'ninth') {
+    if (isDominantNinth(chord)) {
+      bankKey = key('dominant9', 'ninth');
+    } else {
+      bankKey = key(chord.quality, 'ninth');
+    }
+  }
+  // Sixth chords
+  else if (chord.type === 'sixth') {
+    bankKey = key(chord.quality, 'sixth');
+  }
+  // Sus chords
+  else if (chord.type === 'sus2') {
+    bankKey = key('major', 'sus2');
+  } else if (chord.type === 'sus4') {
+    bankKey = key('major', 'sus4');
+  }
+  // Add9 chords
+  else if (chord.type === 'add9') {
+    bankKey = key(chord.quality, 'add9');
+  }
+  // Altered dominants
+  else if (chord.type === 'altered') {
+    const altType = getAlterationType(chord);
+    if (altType) {
+      bankKey = key('altered', altType);
+    } else {
+      // Fallback to generic altered
+      return [];
+    }
+  }
+  // Triads
+  else if (chord.type === 'triad' && (chord.quality === 'major' || chord.quality === 'minor' || chord.quality === 'diminished' || chord.quality === 'augmented')) {
     bankKey = key(chord.quality, 'triad');
   } else {
     return [];
