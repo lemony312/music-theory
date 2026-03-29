@@ -228,18 +228,22 @@ export class AudioEngine {
     }
 
     // Schedule metronome clicks
-    if (this.metronomeEnabled) {
-      while (this.nextMetronomeIndex < this.metronomeSchedule.length) {
-        const click = this.metronomeSchedule[this.nextMetronomeIndex];
-        const clickTime = this.startTime + click.time + beatToSeconds(this.lesson.config.countInBeats, this.lesson.config.bpm);
+    // Note: Count-in clicks are always played, even if metronome is disabled
+    while (this.nextMetronomeIndex < this.metronomeSchedule.length) {
+      const click = this.metronomeSchedule[this.nextMetronomeIndex];
+      const clickTime = this.startTime + click.time + beatToSeconds(this.lesson.config.countInBeats, this.lesson.config.bpm);
 
-        if (clickTime > lookAheadTime) {
-          break; // Click is beyond lookahead window
-        }
-
-        playMetronomeClick(this.ctx, clickTime, click.isDownbeat);
-        this.nextMetronomeIndex++;
+      if (clickTime > lookAheadTime) {
+        break; // Click is beyond lookahead window
       }
+
+      // Play count-in clicks even when metronome is off, regular clicks only when metronome is on
+      const isCountIn = click.beat < 0;
+      if (isCountIn || this.metronomeEnabled) {
+        playMetronomeClick(this.ctx, clickTime, click.isDownbeat);
+      }
+
+      this.nextMetronomeIndex++;
     }
 
     // Check if we've reached the end

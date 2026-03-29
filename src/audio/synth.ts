@@ -76,9 +76,22 @@ export function playChordVoices(
   const releaseStart = startTime + duration;
   const releaseEnd = releaseStart + release;
 
+  // Determine strum stagger
+  // For 'all' or 'treble' with multiple notes, stagger start times by 8ms per note
+  const shouldStrum = (voiceType === 'all' || voiceType === 'treble') && indicesToPlay.length > 1;
+  const strumStagger = shouldStrum ? 0.008 : 0; // 8ms between notes
+
   // Create oscillator and envelope for each frequency
-  for (const i of indicesToPlay) {
+  for (let idx = 0; idx < indicesToPlay.length; idx++) {
+    const i = indicesToPlay[idx];
     const frequency = frequencies[i];
+
+    // Apply strum stagger to start time
+    const noteStartTime = startTime + (idx * strumStagger);
+    const noteAttackEnd = noteStartTime + attack;
+    const noteDecayEnd = noteAttackEnd + decay;
+    const noteReleaseStart = noteStartTime + duration;
+    const noteReleaseEnd = noteReleaseStart + release;
 
     // Create oscillator
     const osc = ctx.createOscillator();
@@ -87,11 +100,11 @@ export function playChordVoices(
 
     // Create gain node for ADSR envelope
     const gainNode = ctx.createGain();
-    gainNode.gain.setValueAtTime(0, startTime);
-    gainNode.gain.linearRampToValueAtTime(peakGain, attackEnd);
-    gainNode.gain.exponentialRampToValueAtTime(Math.max(sustainGain, 0.001), decayEnd);
-    gainNode.gain.setValueAtTime(sustainGain, releaseStart);
-    gainNode.gain.exponentialRampToValueAtTime(0.001, releaseEnd);
+    gainNode.gain.setValueAtTime(0, noteStartTime);
+    gainNode.gain.linearRampToValueAtTime(peakGain, noteAttackEnd);
+    gainNode.gain.exponentialRampToValueAtTime(Math.max(sustainGain, 0.001), noteDecayEnd);
+    gainNode.gain.setValueAtTime(sustainGain, noteReleaseStart);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, noteReleaseEnd);
 
     // Create low-pass filter for warmth
     const filter = ctx.createBiquadFilter();
@@ -105,8 +118,8 @@ export function playChordVoices(
     filter.connect(ctx.destination);
 
     // Schedule start and stop
-    osc.start(startTime);
-    osc.stop(releaseEnd + 0.1); // Stop slightly after release completes
+    osc.start(noteStartTime);
+    osc.stop(noteReleaseEnd + 0.1); // Stop slightly after release completes
   }
 }
 

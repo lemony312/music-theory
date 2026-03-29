@@ -13,6 +13,10 @@ type TransportBarProps = {
   onLoopToggle: () => void;
   onMetronomeToggle: () => void;
   onBpmChange: (bpm: number) => void;
+  practiceMode?: boolean;
+  practiceLevel?: number;
+  totalLevels?: number;
+  practiceBpm?: number;
 };
 
 export default function TransportBar({
@@ -28,8 +32,20 @@ export default function TransportBar({
   onLoopToggle,
   onMetronomeToggle,
   onBpmChange,
+  practiceMode = false,
+  practiceLevel = 1,
+  totalLevels = 4,
+  practiceBpm = bpm,
 }: TransportBarProps) {
   const progress = totalBeats > 0 ? Math.max(0, Math.min(100, (currentBeat / totalBeats) * 100)) : 0;
+
+  // Determine badge color based on level
+  const getLevelColor = (level: number) => {
+    if (level === 1) return 'bg-green-600';
+    if (level === 2) return 'bg-yellow-600';
+    if (level === 3) return 'bg-orange-600';
+    return 'bg-red-600';
+  };
 
   return (
     <div className="flex flex-col gap-3 p-4 bg-gray-800 rounded-lg border border-gray-700">
@@ -109,6 +125,13 @@ export default function TransportBar({
             +
           </button>
         </div>
+
+        {/* Practice Level Badge */}
+        {practiceMode && (
+          <div className={`px-3 py-2 rounded font-semibold text-white ml-2 ${getLevelColor(practiceLevel)}`}>
+            Level {practiceLevel}/{totalLevels} — {practiceBpm} BPM
+          </div>
+        )}
       </div>
 
       {/* Progress bar */}

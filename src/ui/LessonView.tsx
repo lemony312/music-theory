@@ -6,7 +6,7 @@ import type { Lesson, TimeSignature } from '@/music/lessonTypes';
 import type { ProgressionTemplate } from '@/music/progressionTemplates';
 import type { AudioEngineState, AudioEngineCallbacks } from '@/audio/audioEngine';
 import { PROGRESSION_TEMPLATES, filterTemplates } from '@/music/progressionTemplates';
-import { generateLesson, getDefaultBpmForDifficulty } from '@/music/lessonGenerator';
+import { generateLesson, getDefaultBpmForDifficulty, generatePracticeSequence } from '@/music/lessonGenerator';
 import BeatIndicator from '@/ui/BeatIndicator';
 import TransportBar from '@/ui/TransportBar';
 import VoiceLeadingDisplay from '@/ui/VoiceLeadingDisplay';
@@ -46,6 +46,12 @@ export default function LessonView({
   const [loop, setLoop] = useState<boolean>(true);
   const [metronome, setMetronome] = useState<boolean>(true);
   const [showVoiceLeading, setShowVoiceLeading] = useState<boolean>(true);
+
+  // Practice mode state
+  const [practiceMode, setPracticeMode] = useState<boolean>(false);
+  const [practiceLevel, setPracticeLevel] = useState<number>(0);
+  const [practiceSequence, setPracticeSequence] = useState<Lesson[] | null>(null);
+  const [baseLessonConfig, setBaseLessonConfig] = useState<Lesson | null>(null);
 
   // Refs for persistent instances
   const engineRef = useRef<any>(null);
@@ -95,6 +101,9 @@ export default function LessonView({
   useEffect(() => {
     if (!selectedTemplate) {
       setLesson(null);
+      setBaseLessonConfig(null);
+      setPracticeMode(false);
+      setPracticeSequence(null);
       return;
     }
 
@@ -111,9 +120,19 @@ export default function LessonView({
       rhythmStyle,
     });
 
-    setLesson(newLesson);
-    lessonRef.current = newLesson;
-  }, [selectedTemplate, keyContext, chordType, bpm, timeSignature, beatsPerChord, rhythmStyle]);
+    setBaseLessonConfig(newLesson);
+
+    // If practice mode is on, regenerate the practice sequence
+    if (practiceMode) {
+      const sequence = generatePracticeSequence(newLesson);
+      setPracticeSequence(sequence);
+      setLesson(sequence[practiceLevel]);
+      lessonRef.current = sequence[practiceLevel];
+    } else {
+      setLesson(newLesson);
+      lessonRef.current = newLesson;
+    }
+  }, [selectedTemplate, keyContext, chordType, bpm, timeSignature, beatsPerChord, rhythmStyle, practiceMode, practiceLevel]);
 
   // Load lesson into engine when lesson changes
   useEffect(() => {
@@ -130,9 +149,23 @@ export default function LessonView({
       },
       onStateChange: (state) => setEngineState(state),
       onComplete: () => {
-        setEngineState('stopped');
-        setCurrentBeat(-1);
-        setCurrentChordIndex(0);
+        // In practice mode, auto-advance to next level on loop completion
+        if (practiceMode && practiceSequence && practiceLevel < practiceSequence.length - 1) {
+          const nextLevel = practiceLevel + 1;
+          setPracticeLevel(nextLevel);
+          const nextLesson = practiceSequence[nextLevel];
+          setLesson(nextLesson);
+          lessonRef.current = nextLesson;
+          engineRef.current?.loadLesson(nextLesson, callbacks);
+          // Auto-restart at the new level
+          setTimeout(() => {
+            engineRef.current?.play();
+          }, 500);
+        } else {
+          setEngineState('stopped');
+          setCurrentBeat(-1);
+          setCurrentChordIndex(0);
+        }
       },
     };
 
@@ -172,6 +205,41 @@ export default function LessonView({
 
   const handleTemplateSelect = (template: ProgressionTemplate) => {
     setSelectedTemplate(template);
+  };
+
+  const handlePracticeModeToggle = () => {
+    if (!baseLessonConfig) return;
+
+    if (!practiceMode) {
+      // Turn on practice mode
+      const sequence = generatePracticeSequence(baseLessonConfig);
+      setPracticeSequence(sequence);
+      setPracticeLevel(0);
+      setPracticeMode(true);
+      setLesson(sequence[0]);
+      lessonRef.current = sequence[0];
+    } else {
+      // Turn off practice mode
+      setPracticeMode(false);
+      setPracticeSequence(null);
+      setPracticeLevel(0);
+      setLesson(baseLessonConfig);
+      lessonRef.current = baseLessonConfig;
+    }
+  };
+
+  const handlePracticeLevelChange = (newLevel: number) => {
+    if (!practiceSequence || newLevel < 0 || newLevel >= practiceSequence.length) return;
+
+    // Stop playback
+    if (engineRef.current && engineState === 'playing') {
+      engineRef.current.stop();
+    }
+
+    setPracticeLevel(newLevel);
+    const newLesson = practiceSequence[newLevel];
+    setLesson(newLesson);
+    lessonRef.current = newLesson;
   };
 
   // Calculate current chord name for beat indicator
@@ -272,7 +340,75 @@ export default function LessonView({
       {/* Lesson Controls (visible when template selected) */}
       {selectedTemplate && (
         <section className="flex flex-col gap-3 p-4 bg-gray-100 rounded-lg">
-          <h4 className="text-md font-semibold text-gray-700">Lesson Settings</h4>
+          <div className="flex items-center justify-between">
+            <h4 className="text-md font-semibold text-gray-700">Lesson Settings</h4>
+
+            {/* Practice Mode Toggle */}
+            <button
+              type="button"
+              onClick={handlePracticeModeToggle}
+              className={`px-4 py-2 rounded text-sm font-semibold transition-colors ${
+                practiceMode
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+              }`}
+            >
+              Practice Mode
+            </button>
+          </div>
+
+          {/* Practice Level Controls */}
+          {practiceMode && practiceSequence && (
+            <div className="flex items-center gap-3 p-3 bg-white rounded-lg border-2 border-blue-500">
+              <span className="text-sm font-semibold text-gray-700">Practice Level:</span>
+              <button
+                type="button"
+                onClick={() => handlePracticeLevelChange(practiceLevel - 1)}
+                disabled={practiceLevel === 0}
+                className={`px-3 py-1 rounded text-sm font-semibold ${
+                  practiceLevel === 0
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                Previous
+              </button>
+              <div className="flex items-center gap-2">
+                {practiceSequence.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handlePracticeLevelChange(idx)}
+                    className={`w-8 h-8 rounded-full text-sm font-bold transition-colors ${
+                      idx === practiceLevel
+                        ? idx === 0 ? 'bg-green-600 text-white' :
+                          idx === 1 ? 'bg-yellow-600 text-white' :
+                          idx === 2 ? 'bg-orange-600 text-white' :
+                          'bg-red-600 text-white'
+                        : 'bg-gray-300 text-gray-700 hover:bg-gray-400'
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => handlePracticeLevelChange(practiceLevel + 1)}
+                disabled={practiceLevel === practiceSequence.length - 1}
+                className={`px-3 py-1 rounded text-sm font-semibold ${
+                  practiceLevel === practiceSequence.length - 1
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                Next
+              </button>
+              <span className="text-sm text-gray-600 ml-2">
+                {lesson?.config.bpm} BPM
+              </span>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-4">
             {/* Time Signature */}
@@ -398,6 +534,10 @@ export default function LessonView({
             onLoopToggle={handleLoopToggle}
             onMetronomeToggle={handleMetronomeToggle}
             onBpmChange={handleBpmChange}
+            practiceMode={practiceMode}
+            practiceLevel={practiceLevel + 1}
+            totalLevels={practiceSequence?.length ?? 4}
+            practiceBpm={lesson.config.bpm}
           />
 
           <BeatIndicator
