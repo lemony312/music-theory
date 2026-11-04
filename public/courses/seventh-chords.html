@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seventh Chords: Tension &amp; Resolution — A Guitar Course</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1d212a; --border:#2a2f3a; --text:#e7e9ee; --muted:#9aa3b2;
+  --accent:#f0b429; --accent2:#4cc9f0; --good:#3ecf8e; --bad:#ff6b6b;
+  --cR:#ff5d5d; --c3:#ffb020; --c5:#4aa3ff; --c7:#3ecf8e; --c9:#b07cff;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:var(--accent2)}
+#toc{position:fixed;top:0;left:0;bottom:0;width:260px;background:#0b0d11;border-right:1px solid var(--border);padding:22px 18px;overflow:auto}
+#toc h1{font-size:17px;line-height:1.3;margin:0 0 4px}
+#toc .sub{color:var(--muted);font-size:12.5px;margin-bottom:18px}
+#toc a{display:flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;padding:6px 8px;border-radius:7px;font-size:14px}
+#toc a:hover{background:var(--panel);color:var(--text)}
+#toc a .n{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;border:1px solid var(--border);font-size:11px}
+#toc a.complete .n{background:var(--good);border-color:var(--good);color:#06210f}
+#toc .bar{height:6px;background:var(--panel);border-radius:3px;margin:14px 0 6px;overflow:hidden}
+#toc .bar i{display:block;height:100%;background:var(--good);width:0;transition:width .3s}
+#toc .prog{font-size:12px;color:var(--muted)}
+#toc .settings{margin-top:20px;border-top:1px solid var(--border);padding-top:14px;font-size:13px;color:var(--muted)}
+#toc .settings label{display:block;margin:8px 0}
+main{margin-left:260px;padding:30px 48px 120px;max-width:1180px}
+section{padding:26px 0 30px;border-bottom:1px solid var(--border)}
+h2{font-size:30px;margin:6px 0 6px;letter-spacing:-.4px}
+h2 .tag{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+h3{font-size:20px;margin:28px 0 8px}
+h4{margin:18px 0 6px;font-size:16px}
+p{margin:8px 0 12px;max-width:820px}
+.lead{font-size:18px;color:#cfd4dd}
+.muted{color:var(--muted)}
+.box{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin:16px 0}
+.box.tip{border-left:4px solid var(--accent2)}
+.box.key{border-left:4px solid var(--accent)}
+.box.practice{border-left:4px solid var(--good)}
+.box h4:first-child{margin-top:0}
+.box ol,.box ul{margin:6px 0 4px;padding-left:22px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14.5px}
+th,td{border-bottom:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);color:#1b1300;border-color:var(--accent);font-weight:600}
+.btn.on{background:#2b2410;border-color:var(--accent);color:var(--accent)}
+.btn.sm{padding:4px 9px;font-size:13px}
+select,input[type=range]{accent-color:var(--accent)}
+select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:5px 8px;font:inherit;font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0;font-size:14px;color:var(--muted)}
+.controls label{display:flex;gap:6px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.chip{display:inline-flex;align-items:baseline;gap:3px;padding:1px 8px;margin:2px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent);color:#fff;font-weight:600;font-size:13.5px}
+.chip small{color:var(--c);font-weight:700;font-size:11px}
+.cards{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:10px 10px 8px;width:150px;text-align:center;cursor:pointer;transition:transform .12s,border-color .12s,box-shadow .12s}
+.card:hover{border-color:#4a5263}
+.card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(240,180,41,.35);transform:translateY(-3px)}
+.card .sym{font-size:20px;font-weight:700}
+.card .rn{font-size:12.5px;color:var(--accent);font-weight:600}
+.card .fn{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.card .tones{min-height:24px}
+.card .tones .chip{font-size:11.5px;padding:0 6px}
+.diag{width:128px;height:150px;display:block;margin:2px auto}
+.player{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:16px 0}
+.player .ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.player .ptitle{font-weight:700;font-size:17px}
+.player .psub{color:var(--muted);font-size:14px;max-width:700px}
+.player .pkey{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.player .pkey b{display:block;font-size:22px;color:var(--accent)}
+.guide{font-size:14px;color:#cfd4dd}
+.gl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:4px 0}
+.gl .g{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:2px 8px;text-align:center;min-width:64px}
+.gl .g small{display:block;color:var(--muted);font-size:11px}
+.gl .arrow{color:var(--muted);font-size:12px}
+.gl .arrow.half{color:var(--accent);font-weight:700}
+.pair{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:12px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px}
+.pair .pd{display:flex;gap:4px;align-items:center}
+.pair .pd .cardmini{text-align:center}
+.pair .pd .cardmini .sym{font-weight:700}
+.pair .pd .to{font-size:22px;color:var(--accent);padding:0 2px}
+.pair .ttl{font-weight:700;font-size:16px}
+.pair .ttl small{color:var(--accent);font-weight:600;margin-left:6px}
+.motion{font-size:13.5px;margin-top:6px}
+.motion td{padding:3px 8px}
+.motion .half{color:var(--accent);font-weight:700}
+.quiz{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin:18px 0}
+.quiz .qh{font-weight:700;color:var(--accent2);margin-bottom:6px}
+.quiz .q{margin:12px 0 4px;font-weight:600}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:6px}
+.quiz .opt.correct{background:#0f3323;border-color:var(--good);color:#bff3d8}
+.quiz .opt.wrong{background:#3a1717;border-color:var(--bad);color:#ffd0d0}
+.quiz .why{font-size:14px;color:var(--muted);margin-top:4px;min-height:1px}
+.done{display:inline-flex;gap:8px;align-items:center;margin-top:14px;font-size:14px;color:var(--muted);cursor:pointer}
+.ladder{display:grid;grid-template-columns:150px 1fr 220px;gap:6px 12px;align-items:center;font-size:14px}
+.ladder .b{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--bad))}
+.fbwrap{overflow-x:auto;background:#0b0d11;border:1px solid var(--border);border-radius:10px;padding:6px}
+.fb{display:block;min-width:860px}
+.caption{font-size:14.5px;margin:10px 0}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel2);color:var(--muted);border:0;border-right:1px solid var(--border);padding:6px 11px;font:inherit;font-size:13.5px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:#2b2410;color:var(--accent)}
+pre.tab{background:#0b0d11;border:1px solid var(--border);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.35;color:#d7dbe3}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:5px;vertical-align:-1px}
+.score{font-weight:700;color:var(--accent)}
+.feedback{min-height:24px;font-weight:600}
+.feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.formula{font-size:14px}
+@media (max-width:980px){#toc{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid var(--border)}main{margin-left:0;padding:20px}.grid2{grid-template-columns:1fr}.pair{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav id="toc">
+  <h1>Seventh Chords:<br>Tension &amp; Resolution</h1>
+  <div class="sub">A guitar course in hearing, playing and soloing through 7th-chord harmony.</div>
+  <div id="toclinks"></div>
+  <div class="bar"><i id="progbar"></i></div>
+  <div class="prog" id="progtxt"></div>
+  <div class="settings">
+    <label>Dot labels
+      <span class="seg" id="labelSeg"><button data-v="deg" class="on">Degrees</button><button data-v="note">Notes</button></span>
+    </label>
+    <label>Volume <input type="range" id="vol" min="0" max="100" value="70"></label>
+    <div class="legend">
+      <span style="--c:var(--cR)">Root</span><span style="--c:var(--c3)">3rd</span><span style="--c:var(--c5)">5th</span><span style="--c:var(--c7)">7th</span><span style="--c:var(--c9)">9th</span>
+    </div>
+    <p style="font-size:12px">Audio is synthesized in your browser (plucked-string model). Click any chord card to hear it.</p>
+  </div>
+</nav>
+
+<main>
+
+<!-- ============================ INTRO ============================ -->
+<section id="intro" data-title="Start here">
+  <h2><span class="tag">Start here</span>Why 7th chords?</h2>
+  <p class="lead">A triad tells you <em>what</em> a chord is. The 7th tells you <em>where it wants to go</em>.</p>
+  <p>Add a 7th to a triad and the chord picks up color and direction. Some 7th chords sit comfortably (Cmaj7). Others pull hard toward a different chord (G7 → C). Most of tonal music, from blues and jazz to soul, bossa nova, pop and classical, comes down to building that pull and then releasing it. This course teaches you to hear that pull, play it on the fretboard, and steer it on purpose.</p>
+  <div class="box key">
+    <h4>The whole course in one sentence</h4>
+    The <b>3rd</b> and <b>7th</b> of a chord decide how it sounds and where it goes. When the chord changes, those notes usually move by a <b>half step</b> or stay put, and that small move is what your ear hears as resolution.
+  </div>
+  <h3>How the course is laid out</h3>
+  <table>
+    <tr><th>#</th><th>Lesson</th><th>You will be able to…</th></tr>
+    <tr><td>1</td><td>Anatomy of a 7th chord</td><td>Build and play all five 7th-chord qualities from any root</td></tr>
+    <tr><td>2</td><td>Where tension comes from</td><td>Find the tritone and predict how a dominant chord resolves</td></tr>
+    <tr><td>3</td><td>Resolving in major keys</td><td>Play diatonic 7ths, ii–V–I, and the main cadences in any major key</td></tr>
+    <tr><td>4</td><td>Resolving in minor keys</td><td>Use harmonic minor, minor ii–V–i, and diminished 7th resolutions</td></tr>
+    <tr><td>5</td><td>Borrowed tension</td><td>Use secondary dominants and tritone subs, the doorway to key changes</td></tr>
+    <tr><td>6</td><td>Practice Lab: key changes</td><td>Drill progressions that modulate automatically, plus ear training</td></tr>
+    <tr><td>7</td><td>Final lesson: scales &amp; triads through the changes</td><td>Solo over changing chords by targeting chord tones, guide tones and upper triads</td></tr>
+  </table>
+  <div class="box tip">
+    <b>How to use the widgets:</b> each one has a <b>Key</b> selector, so practice everything in more than one key. Dots on the diagrams are colored by chord tone
+    (<span class="chip" style="--c:var(--cR)">R</span><span class="chip" style="--c:var(--c3)">3</span><span class="chip" style="--c:var(--c5)">5</span><span class="chip" style="--c:var(--c7)">7</span>).
+    Use the switch in the sidebar to label dots with degrees or with note names. Learn both.
+  </div>
+  <label class="done"><input type="checkbox" data-done="intro"> Mark as read</label>
+</section>
+
+<!-- ============================ LESSON 1 ============================ -->
+<section id="l1" data-title="Anatomy of a 7th chord">
+  <h2><span class="tag">Lesson 1</span>Anatomy of a 7th chord</h2>
+  <p>Stack thirds. A triad is <b>root, 3rd, 5th</b>. Stack one more third on top and you get the <b>7th</b>. Thirds come in two sizes: major (4 semitones) and minor (3 semitones). Which sizes you stack decides the chord's quality. There are five you need:</p>
+  <table>
+    <tr><th>Quality</th><th>Symbol (C)</th><th>Formula</th><th>Stack</th><th>Triad + 7th</th><th>Feel</th></tr>
+    <tr><td>Major 7th</td><td>Cmaj7</td><td>1 3 5 7</td><td>M3 m3 M3</td><td>major + major 7th</td><td>Dreamy, at rest, a "colored" home</td></tr>
+    <tr><td>Dominant 7th</td><td>C7</td><td>1 3 5 ♭7</td><td>M3 m3 m3</td><td>major + minor 7th</td><td>Bluesy, restless, <b>wants to move</b></td></tr>
+    <tr><td>Minor 7th</td><td>Cm7</td><td>1 ♭3 5 ♭7</td><td>m3 M3 m3</td><td>minor + minor 7th</td><td>Mellow, soulful, flexible</td></tr>
+    <tr><td>Half-diminished</td><td>Cm7♭5 (Cø7)</td><td>1 ♭3 ♭5 ♭7</td><td>m3 m3 M3</td><td>diminished + minor 7th</td><td>Dark, unstable, leans forward</td></tr>
+    <tr><td>Diminished 7th</td><td>C°7</td><td>1 ♭3 ♭5 𝄫7</td><td>m3 m3 m3</td><td>diminished + diminished 7th</td><td>Suspense, maximum ambiguity</td></tr>
+  </table>
+
+  <h3>Chord explorer</h3>
+  <p>Choose a root and a quality. You get the two most useful movable shapes, with the root on the 6th string and on the 5th string. These shapes have no open strings, so they move to any fret.</p>
+  <div id="explorer"></div>
+
+  <h3>The one-finger morph</h3>
+  <p>The five qualities are each <b>one note apart</b>. Lower one chord tone by a fret and you get the next quality. This is the quickest way to learn the shapes, and you can hear how each lowered note adds darkness and tension.</p>
+  <div id="morph"></div>
+
+  <div class="box practice">
+    <h4>Practice 1 — Quality drills (10 min)</h4>
+    <ol>
+      <li>Play the morph above slowly from three roots: <b>A</b> (6th string, 5th fret), <b>D</b> (5th string, 5th fret) and <b>C</b> (5th string, 3rd fret). Say each quality out loud as you play it.</li>
+      <li>Play each chord, then arpeggiate it low to high and sing the 7th. Getting the 7th into your ear is half the battle.</li>
+      <li>Pick a random root and play maj7, 7, m7 and m7♭5 on <b>both</b> string sets without looking at the diagrams.</li>
+    </ol>
+  </div>
+  <div class="quiz" data-quiz="q1"></div>
+  <label class="done"><input type="checkbox" data-done="l1"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ LESSON 2 ============================ -->
+<section id="l2" data-title="Where tension comes from">
+  <h2><span class="tag">Lesson 2</span>Where tension comes from</h2>
+  <p>Some intervals sound stable (octaves, 5ths, 3rds). Others sound like they need to go somewhere. The most unstable interval in Western music is the <b>tritone</b>: three whole steps, exactly half an octave. It splits the octave in two, so the ear can't settle on either note as home.</p>
+  <p>The <b>dominant 7th</b> is the only diatonic 7th chord that combines a major triad with a tritone. In <b>G7</b> (G B D F), the tritone sits between <b>B</b> (the 3rd) and <b>F</b> (the ♭7):</p>
+  <ul>
+    <li><b>B</b> is a half step below C. It is the <em>leading tone</em> and wants to rise to <b>C</b>.</li>
+    <li><b>F</b> is a half step above E. As the 7th of the chord, it wants to fall to <b>E</b>.</li>
+    <li>The tritone B–F closes in to C–E, which is the core of a C major chord. That's resolution.</li>
+  </ul>
+
+  <h3>Hear it</h3>
+  <p>These use open chords you already know. Watch the top two strings. On the 1st string F (fret 1) drops to E (open). On the 2nd string B (open) rises to C (fret 1). Each finger moves one fret.</p>
+  <div id="tensionDemo"></div>
+
+  <h3>The tension ladder</h3>
+  <p>A rough ranking by how badly each chord wants to move:</p>
+  <div class="ladder" id="ladder"></div>
+
+  <h3>The four resolution rules</h3>
+  <div class="box key">
+    <ol>
+      <li><b>The 7th falls by step.</b> The 7th of a chord usually moves down a half or whole step into the next chord.</li>
+      <li><b>The leading tone rises.</b> The 3rd of a V7 chord moves up a half step to the tonic.</li>
+      <li><b>Common tones stay.</b> If both chords share a note, keep it.</li>
+      <li><b>Roots fall a 5th.</b> Root movement down a 5th (up a 4th), as in G → C, is the strongest root motion. Chain it and you get the circle of fifths.</li>
+    </ol>
+  </div>
+  <div class="box tip">
+    <b>Guitarist's shortcut: shell voicings.</b> Drop the 5th from the movable shapes and play only <b>root, 3rd and 7th</b>. On the root-6 shapes that means the 6th, 4th and 3rd strings. The 3rd and 7th always sit on adjacent strings, so you can watch the tritone move. The players in the Practice Lab have a <em>Shells</em> switch for this.
+  </div>
+  <div class="box practice">
+    <h4>Practice 2 — Tritone hunting (10 min)</h4>
+    <ol>
+      <li>Play the open G7 → C move 10 times slowly. Sing B→C, then F→E.</li>
+      <li>Play E7 → Am the same way and find the G♯ → A move.</li>
+      <li>Using the root-6 dominant shape from Lesson 1, play 7th chords up the neck. On each one, name the two tritone notes (they're on the 4th and 3rd strings) and the chord they resolve to (up a 4th).</li>
+    </ol>
+  </div>
+  <div class="quiz" data-quiz="q2"></div>
+  <label class="done"><input type="checkbox" data-done="l2"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ LESSON 3 ============================ -->
+<section id="l3" data-title="Resolving in major keys">
+  <h2><span class="tag">Lesson 3</span>Resolving in major keys</h2>
+  <p>Stack thirds on every note of the major scale, using only notes from that scale, and you get the seven <b>diatonic 7th chords</b>. Every major key has the same pattern of qualities: <b>maj7 · m7 · m7 · maj7 · 7 · m7 · m7♭5</b>.</p>
+  <div id="diatonicMajor"></div>
+  <h3>Harmonic function: Tonic → Predominant → Dominant → Tonic</h3>
+  <table>
+    <tr><th>Function</th><th>Chords</th><th>Job</th></tr>
+    <tr><td><b>Tonic (T)</b></td><td>Imaj7, iii7, vi7</td><td>Home. Stable, nothing to resolve.</td></tr>
+    <tr><td><b>Predominant (PD)</b></td><td>ii7, IVmaj7</td><td>Moves away from home and sets up the dominant. Contains the 4th degree of the key.</td></tr>
+    <tr><td><b>Dominant (D)</b></td><td>V7, viiø7</td><td>Maximum pull. Both contain the tritone between scale degrees 4 and 7.</td></tr>
+  </table>
+  <h3>The ii–V–I: the most important progression to learn</h3>
+  <p>ii7 → V7 → Imaj7 is T–PD–D–T compressed into three chords. The roots fall by 5ths (D → G → C in C major), and the 3rds and 7ths move by half steps or stay. Turn on <b>Shells</b> and listen to the inner voices.</p>
+  <div id="p251major"></div>
+
+  <h3>Resolution gallery (major)</h3>
+  <p>Each card plays a two-chord move. The table under it shows where each chord tone goes by the nearest route. Half steps are highlighted, because those are the tendency tones doing the work.</p>
+  <div id="galleryMajor"></div>
+  <div class="box practice">
+    <h4>Practice 3 — ii–V–I in four keys (15 min)</h4>
+    <ol>
+      <li>Play the ii–V–I player in <b>C, F, B♭, E♭</b> at 60 bpm, then 80. Keep every change within about 3 frets: alternate root-5 and root-6 shapes.</li>
+      <li>Switch to <b>Shells</b> and play only R–3–7. Hum the guide-tone line shown under the player.</li>
+      <li>Play V7 → Imaj7, then V7 → vi7, in each key. Learn to hear the deceptive cadence as a surprise.</li>
+    </ol>
+  </div>
+  <div class="quiz" data-quiz="q3"></div>
+  <label class="done"><input type="checkbox" data-done="l3"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ LESSON 4 ============================ -->
+<section id="l4" data-title="Resolving in minor keys">
+  <h2><span class="tag">Lesson 4</span>Resolving in minor keys</h2>
+  <p>Minor keys have a problem. In natural minor the v chord is <b>minor</b>. In C minor that's Gm7 (G B♭ D F). With no B natural there is no leading tone and no tritone, so v → i sounds weak and modal.</p>
+  <p>The fix is to <b>raise the 7th degree</b> (B♭ → B), which gives <b>harmonic minor</b>. Now V is <b>G7</b>, the same dominant chord C major uses. <b>C major and C minor share the same V7.</b> What differs is where it lands.</p>
+  <div id="diatonicMinor"></div>
+  <div class="box key">
+    <h4>Major vs minor: where the tendency tones land (V7 → I / i)</h4>
+    <table>
+      <tr><th>Tone of G7</th><th>→ C major</th><th>→ C minor</th></tr>
+      <tr><td>B (3rd, leading tone)</td><td>↑ ½ to C</td><td>↑ ½ to C</td></tr>
+      <tr><td>F (♭7)</td><td>↓ ½ to E</td><td><b>↓ whole step to E♭</b></td></tr>
+      <tr><td>A♭ (♭9, in G7♭9)</td><td>, (usually A natural, the 9)</td><td>↓ ½ to G</td></tr>
+      <tr><td>D (5th)</td><td>to C or E</td><td>to C or E♭</td></tr>
+    </table>
+    In minor, the ♭9 (A♭, the ♭6 of the key) gives V7 a second half-step tendency tone, which is why 7♭9 sounds so "minor".
+  </div>
+  <h3>The minor ii–V–i</h3>
+  <p><b>iiø7 → V7♭9 → i</b>. The half-diminished ii is built from the key's own notes and already contains the ♭6 (A♭ in C minor), which carries straight into G7♭9. For the i chord, m7 is the common pop/rock choice. Jazz players also use m6 or m(maj7).</p>
+  <div id="p251minor"></div>
+
+  <h3>The diminished 7th: one shape, four keys</h3>
+  <p>A °7 chord is built entirely from minor thirds, so it divides the octave into four equal parts. B°7, D°7, F°7 and A♭°7 contain <b>the same four notes</b>. Each note can act as a leading tone, which gives one shape four resolutions: up a half step from any of its notes.</p>
+  <div id="dimDemo"></div>
+
+  <h3>Resolution gallery (minor)</h3>
+  <div id="galleryMinor"></div>
+  <div class="box practice">
+    <h4>Practice 4 — Minor gravity (15 min)</h4>
+    <ol>
+      <li>Play the minor ii–V–i in <b>A, D, E and G minor</b>. Shells first, then full voicings.</li>
+      <li>Play V7 → i, then V7 → I (a "Picardy" major ending), in the same key. Same dominant, two outcomes.</li>
+      <li>Hold one °7 shape and resolve it to all four minor chords from the diminished demo.</li>
+    </ol>
+  </div>
+  <div class="quiz" data-quiz="q4"></div>
+  <label class="done"><input type="checkbox" data-done="l4"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ LESSON 5 ============================ -->
+<section id="l5" data-title="Borrowed tension">
+  <h2><span class="tag">Lesson 5</span>Borrowed tension: secondary dominants &amp; substitutes</h2>
+  <p>Any major or minor chord in a key can be preceded by <b>its own V7</b>. In C major, Dm7 normally arrives from somewhere diatonic, but you can approach it with <b>A7</b>, the V7 of D minor. A7 contains C♯, which isn't in C major, and that borrowed leading tone pulls into D. These <b>secondary dominants</b> are written "V7/ii" ("five of two").</p>
+  <p>If you hold a secondary dominant and keep resolving into its target, the target starts to sound like the new home. <b>That's how a key change works.</b> Every modulation in the Practice Lab is built from these moves.</p>
+  <div id="gallerySecondary"></div>
+  <div class="box tip">
+    <b>Tritone substitution.</b> G7 and D♭7 share the same tritone: G7 has B and F, D♭7 has F and C♭ (=B). You can swap one for the other. D♭7 → C resolves with the bass sliding down a half step, and the tritone resolves exactly as before. It shows up constantly in jazz and R&amp;B.
+  </div>
+  <div class="quiz" data-quiz="q5"></div>
+  <label class="done"><input type="checkbox" data-done="l5"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ PRACTICE LAB ============================ -->
+<section id="lab" data-title="Practice Lab: key changes">
+  <h2><span class="tag">Lesson 6</span>Practice Lab: key changes</h2>
+  <p>Each player loops a progression. Set <b>After each pass</b> to move it to a new key automatically: around the circle of 4ths, down by whole steps, up minor 3rds, or at random. You'll see the next key on screen before it arrives, so you can look ahead the way you would on a real gig.</p>
+  <div class="box practice">
+    <h4>The 5-pass method: run every drill this way</h4>
+    <ol>
+      <li><b>Chords:</b> one strum per chord. Say the chord name as you play it.</li>
+      <li><b>Shells:</b> R–3–7 only (tick <em>Shells</em>). Keep your hand within a 4-fret zone.</li>
+      <li><b>Guide tones:</b> play only the 3rd or 7th, one note per chord, always by the smallest move.</li>
+      <li><b>Arpeggios:</b> run up each chord's R–3–5–7 and land on the nearest chord tone of the next chord.</li>
+      <li><b>Free solo:</b> anything goes, but beat 1 of every chord must be its 3rd or 7th.</li>
+    </ol>
+    Start at 60 bpm with <em>Stay in key</em>, then add key motion. Add 10 bpm only after you get two clean passes in a row.
+  </div>
+  <div id="drills"></div>
+
+  <h3>Ear training</h3>
+  <div class="grid2">
+    <div class="box" id="ear1"></div>
+    <div class="box" id="ear2"></div>
+  </div>
+  <label class="done"><input type="checkbox" data-done="lab"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ FINAL ============================ -->
+<section id="final" data-title="Final: scales & triads">
+  <h2><span class="tag">Lesson 7 · Final</span>Scales &amp; triads through the changes</h2>
+  <p class="lead">Soloing over changes is mostly voice leading. The chords already resolve: 3rds and 7ths move by half steps. A good line follows those same notes.</p>
+  <div class="box key">
+    <h4>The three rules of playing through a transition</h4>
+    <ol>
+      <li><b>Know where you're going.</b> Before a chord arrives, know its 3rd and 7th.</li>
+      <li><b>Land on the change.</b> Put a target tone (3rd or 7th first, root or 5th second) on beat 1 of the new chord.</li>
+      <li><b>Arrive by step.</b> Get there from a half step or a scale step away. Leaps are fine in the middle of a bar, not at the change.</li>
+    </ol>
+  </div>
+
+  <h3>7.1 Scale map: one parent scale, changing targets</h3>
+  <p>In a <b>major</b> ii–V–I every chord uses notes from the same parent scale. D Dorian, G Mixolydian and C Ionian all contain the notes of C major. You don't change scales. You change <b>which notes you treat as home</b>.</p>
+  <p>In a <b>minor</b> ii–V–i one note changes. Over the V7 the key's ♭7 is raised to the leading tone (B♭ → B in C minor). The map marks that note with a dashed ring. Play it on the V7 and resolve it up a half step.</p>
+  <div id="map"></div>
+
+  <h3>7.2 Triads inside 7th chords</h3>
+  <p>Every 7th chord contains two triads: one built on the <b>root</b> (R–3–5) and one built on the <b>3rd</b> (3–5–7). The upper triad is the chord without its root. Play it over a bass note and you get the full 7th sound. That's handy for soloing, because a three-note triad is far easier to see and play than a scale.</p>
+  <table id="triadTable"></table>
+  <p>Triad shapes on three adjacent strings voice-lead well. Pick the nearest inversion each time and every voice moves by a step or stays. The tool below finds the closest shapes for each chord. Learn them on the top three strings, then on the middle three.</p>
+  <div id="triads"></div>
+
+  <h3>7.3 Guide-tone lines</h3>
+  <p>A guide-tone line plays only the 3rd or 7th of each chord, moving by the smallest step. Two lines can always be built, and each one outlines the whole progression by itself. Learn to play and sing both before you add anything else.</p>
+  <div id="guides"></div>
+
+  <h3>7.4 Approach notes: arriving by step</h3>
+  <p>Once you know the target, approach it. Here are five classic ways into <b>E</b>, the 3rd of Cmaj7. Each plays over a Cmaj7 chord.</p>
+  <div id="approach"></div>
+
+  <h3>7.5 Putting it together: an example line</h3>
+  <p>This generator builds a line from the rules above. It arpeggiates up from a guide tone, walks down the scale for that chord, then steps into the nearest guide tone of the next chord. Copy the tab, then change it: reverse the directions, delay a target by an eighth note, add an approach note.</p>
+  <div id="lick"></div>
+
+  <div class="box practice">
+    <h4>Final practice — Transitions (20 min, use the Practice Lab players as backing)</h4>
+    <ol>
+      <li><b>Upper triads only</b> over a major ii–V–I in C, F and B♭. Play F → B° → Em over Dm7 → G7 → Cmaj7.</li>
+      <li><b>Guide tones + one approach note</b> per chord change, around the circle of 4ths.</li>
+      <li><b>Minor ii–V–i:</b> exaggerate the one changed note. Hit the leading tone on the V7 and resolve it up.</li>
+      <li><b>Key-change drill:</b> run Practice Lab drill G (pivot up a whole step) and keep a single guide-tone line going through every key.</li>
+      <li>Record yourself. Check that every chord change lands on a 3rd or 7th.</li>
+    </ol>
+  </div>
+  <div class="quiz" data-quiz="q7"></div>
+  <label class="done"><input type="checkbox" data-done="final"> Mark lesson complete</label>
+</section>
+
+<!-- ============================ ROUTINE ============================ -->
+<section id="routine" data-title="Practice plan & cheat sheet">
+  <h2><span class="tag">Wrap-up</span>Practice plan &amp; cheat sheet</h2>
+  <h3>A 5-week plan</h3>
+  <table>
+    <tr><th>Week</th><th>Focus</th><th>Daily core (~20 min)</th></tr>
+    <tr><td>1</td><td>Lessons 1–2</td><td>Morph all qualities from 4 roots · G7→C and E7→Am open-chord resolutions · tritone hunting</td></tr>
+    <tr><td>2</td><td>Lesson 3</td><td>ii–V–I in C, F, B♭, E♭ (chords → shells → guide tones) · major resolution gallery</td></tr>
+    <tr><td>3</td><td>Lesson 4</td><td>Minor ii–V–i in A, D, E, G minor · one °7 shape into four keys · ear trainer</td></tr>
+    <tr><td>4</td><td>Lesson 5 + Lab</td><td>Drills D–H with key motion · secondary dominant gallery · ear trainer daily</td></tr>
+    <tr><td>5+</td><td>Final lesson</td><td>Upper triads → guide tones → approach notes → free solo, all 12 keys via circle of 4ths</td></tr>
+  </table>
+  <h3>Cheat sheet</h3>
+  <div class="grid2">
+    <div class="box">
+      <h4>Formulas</h4>
+      maj7 = 1 3 5 7<br>7 = 1 3 5 ♭7<br>m7 = 1 ♭3 5 ♭7<br>m7♭5 = 1 ♭3 ♭5 ♭7<br>°7 = 1 ♭3 ♭5 𝄫7
+      <h4>Diatonic 7ths</h4>
+      Major: Imaj7 ii7 iii7 IVmaj7 V7 vi7 viiø7<br>
+      Harmonic minor: i(maj7) iiø7 III+maj7 iv7 V7 VImaj7 vii°7
+    </div>
+    <div class="box">
+      <h4>Resolution rules</h4>
+      7th ↓ by step · leading tone (3rd of V7) ↑ ½ · common tones stay · roots ↓ 5th
+      <h4>Soloing through changes</h4>
+      Major ii–V–I: one scale, moving targets.<br>
+      Minor ii–V–i: Locrian → Phrygian dominant → Aeolian/Dorian. The ♭7 becomes the leading tone over V.<br>
+      Upper triads: maj7 → m on 3 · 7 → ° on 3 · m7 → maj on ♭3 · m7♭5 → m on ♭3
+    </div>
+  </div>
+  <label class="done"><input type="checkbox" data-done="routine"> Mark as read</label>
+</section>
+</main>
+
+<script>
+"use strict";
+/* =====================================================================
+   THEORY CORE
+   ===================================================================== */
+const LETTERS=['C','D','E','F','G','A','B'], LPC=[0,2,4,5,7,9,11];
+const mod=(n,m=12)=>((n%m)+m)%m;
+const ACC={'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+function spell(li,pc){li=mod(li,7);let d=mod(pc-LPC[li]);if(d>6)d-=12;return LETTERS[li]+(ACC[d]??'?');}
+function parseKey(n){const li=LETTERS.indexOf(n[0]);let pc=LPC[li];for(const ch of n.slice(1)){if(ch==='#')pc++;if(ch==='b')pc--;}pc=mod(pc);return{li,pc,name:spell(li,pc)};}
+const MAJOR_KEYS=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const MINOR_KEYS=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
+const keyObj=(pc,mode)=>parseKey((mode==='minor'?MINOR_KEYS:MAJOR_KEYS)[mod(pc)]);
+const OPEN=[40,45,50,55,59,64];
+
+const QUAL={
+  maj7:{sym:'maj7',name:'Major 7th',tones:[[0,0,'R'],[4,2,'3'],[7,4,'5'],[11,6,'7']],shapes:{6:[0,null,1,1,0,null],5:[null,0,2,1,2,null]},up:'m'},
+  dom7:{sym:'7',name:'Dominant 7th',tones:[[0,0,'R'],[4,2,'3'],[7,4,'5'],[10,6,'♭7']],shapes:{6:[0,null,0,1,0,null],5:[null,0,2,0,2,null]},up:'°'},
+  m7:{sym:'m7',name:'Minor 7th',tones:[[0,0,'R'],[3,2,'♭3'],[7,4,'5'],[10,6,'♭7']],shapes:{6:[0,null,0,0,0,null],5:[null,0,2,0,1,null]},up:''},
+  m7b5:{sym:'m7♭5',name:'Half-diminished',tones:[[0,0,'R'],[3,2,'♭3'],[6,4,'♭5'],[10,6,'♭7']],shapes:{6:[0,null,0,0,-1,null],5:[null,0,1,0,1,null]},up:'m'},
+  dim7:{sym:'°7',name:'Diminished 7th',tones:[[0,0,'R'],[3,2,'♭3'],[6,4,'♭5'],[9,6,'𝄫7']],shapes:{6:[0,null,-1,0,-1,null],5:[null,0,1,-1,1,null]},up:'°'},
+  mMaj7:{sym:'m(maj7)',name:'Minor-major 7th',tones:[[0,0,'R'],[3,2,'♭3'],[7,4,'5'],[11,6,'7']],shapes:{6:[0,null,1,0,0,null],5:[null,0,2,1,1,null]},up:'+'},
+  maj7s5:{sym:'maj7♯5',name:'Augmented major 7th',tones:[[0,0,'R'],[4,2,'3'],[8,4,'♯5'],[11,6,'7']],shapes:{6:[0,null,1,1,1,null],5:[null,0,3,1,2,null]},up:''},
+  dom7b9:{sym:'7♭9',name:'Dominant 7♭9',tones:[[0,0,'R'],[4,2,'3'],[7,4,'5'],[10,6,'♭7'],[1,1,'♭9']],shapes:{6:[0,null,0,1,0,1],5:[null,0,-1,0,-1,null]},up:'°'},
+  maj:{sym:'',name:'Major triad',tones:[[0,0,'R'],[4,2,'3'],[7,4,'5']],shapes:{6:[0,2,2,1,0,0],5:[null,0,2,2,2,0]}},
+  min:{sym:'m',name:'Minor triad',tones:[[0,0,'R'],[3,2,'♭3'],[7,4,'5']],shapes:{6:[0,2,2,0,0,0],5:[null,0,2,2,1,0]}},
+};
+function chordTones(root,q){return QUAL[q].tones.map(([s,l,deg])=>({pc:mod(root.pc+s),name:spell(root.li+l,root.pc+s),deg,semi:s}));}
+function mkRoot(li,pc){return{li:mod(li,7),pc:mod(pc),name:spell(li,pc)};}
+function mkChord(root,q,extra={}){return{...extra,root,q,sym:root.name+QUAL[q].sym,tones:chordTones(root,q)};}
+function chordInKey(key,c){return mkChord(mkRoot(key.li+c.d-1,key.pc+c.o),c.q,c);}
+function buildChords(prog,key){return prog.chords.map(c=>chordInKey(key,c));}
+function degColor(d){if(d==='R')return'var(--cR)';if(d.includes('9'))return'var(--c9)';if(d.includes('3'))return'var(--c3)';if(d.includes('5'))return'var(--c5)';if(d.includes('7'))return'var(--c7)';return'#888';}
+function degHex(d){return{R:'#ff5d5d',3:'#ffb020',5:'#4aa3ff',7:'#3ecf8e',9:'#b07cff'}[d==='R'?'R':d.includes('9')?9:d.includes('3')?3:d.includes('5')?5:7];}
+const tensionName=s=>({1:'♭9',2:'9',3:'♯9',4:'3',5:'11',6:'♯11',8:'♭13',9:'13',10:'♭7',11:'7',0:'R',7:'5'}[s]);
+
+const SCALES={
+  ionian:{name:'Ionian (major)',st:[0,2,4,5,7,9,11]},
+  dorian:{name:'Dorian',st:[0,2,3,5,7,9,10]},
+  mixolydian:{name:'Mixolydian',st:[0,2,4,5,7,9,10]},
+  aeolian:{name:'Aeolian (natural minor)',st:[0,2,3,5,7,8,10]},
+  locrian:{name:'Locrian',st:[0,1,3,5,6,8,10]},
+  phrygdom:{name:'Phrygian dominant',st:[0,1,4,5,7,8,10]},
+};
+function scaleNotes(root,sc){return SCALES[sc].st.map((s,i)=>({pc:mod(root.pc+s),name:spell(root.li+i,root.pc+s),semi:s}));}
+
+/* ---------- voicings ---------- */
+function voicings(rootPc,q){
+  const out=[];const sh=QUAL[q].shapes;
+  for(const s of [6,5]){const t=sh[s];if(!t)continue;const base=mod(rootPc-(s===6?4:9));
+    const vals=t.filter(v=>v!==null),mn=Math.min(...vals),mx=Math.max(...vals);
+    for(const f of [base,base+12]) if(f+mn>=0&&f+mx<=15) out.push({s,f,frets:t.map(v=>v===null?null:v+f)});}
+  return out;
+}
+function pickVoicing(rootPc,q,target){let best=null,bs=1e9;for(const v of voicings(rootPc,q)){let sc=Math.abs(v.f-target);if(v.f>11)sc+=2;if(v.f===0)sc+=0.5;if(sc<bs){bs=sc;best=v;}}return best;}
+function voiceLead(chords,start=5){let t=start;return chords.map(c=>{const v=pickVoicing(c.root.pc,c.q,t);t=v.f;return v;});}
+function shellOf(v,chord){return{...v,frets:v.frets.map((f,i)=>{if(f===null)return null;const t=chord.tones.find(t=>t.pc===mod(OPEN[i]+f));return t&&t.deg.includes('5')?null:f;})};}
+const midisOf=frets=>frets.map((f,i)=>f===null?null:OPEN[i]+f).filter(m=>m!==null);
+
+/* =====================================================================
+   AUDIO (Karplus–Strong plucked string)
+   ===================================================================== */
+let AC=null,MASTER=null,VOL=0.7;const BUF={};let voices=[];
+function ac(){
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;
+    MASTER=AC.createGain();MASTER.gain.value=VOL;MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination);}
+  if(AC.state==='suspended')AC.resume();return AC;
+}
+function pluckBuf(m){
+  if(BUF[m])return BUF[m];
+  const c=ac(),sr=c.sampleRate,f=440*Math.pow(2,(m-69)/12),N=Math.max(2,Math.round(sr/f)),len=Math.floor(sr*3);
+  const b=c.createBuffer(1,len,sr),d=b.getChannelData(0),ring=new Float32Array(N);
+  let prev=0;for(let i=0;i<N;i++){prev=prev*0.55+(Math.random()*2-1)*0.45;ring[i]=prev;}
+  const rho=Math.pow(0.001,1/(f*2.8));let idx=0;
+  for(let i=0;i<len;i++){const nx=idx+1===N?0:idx+1;const v=ring[idx];d[i]=v;ring[idx]=rho*0.5*(v+ring[nx]);idx=nx;}
+  const fade=Math.floor(sr*0.08);for(let i=0;i<fade;i++)d[len-1-i]*=i/fade;
+  return BUF[m]=b;
+}
+function playNote(m,when,{vel=0.8,dur=2.9}={}){
+  const c=ac(),src=c.createBufferSource();src.buffer=pluckBuf(m);
+  const g=c.createGain(),a=vel*0.42;g.gain.value=a;src.connect(g);g.connect(MASTER);
+  const end=when+Math.min(dur,2.95);src.start(when);
+  g.gain.setValueAtTime(a,Math.max(when,end-0.08));g.gain.linearRampToValueAtTime(0.0001,end);src.stop(end+0.02);
+  const v={src,g,start:when,end};voices.push(v);src.onended=()=>{voices=voices.filter(x=>x!==v);};return v;
+}
+function dampAt(when){for(const v of voices){if(v.start<when-0.001&&v.end>when){v.g.gain.cancelScheduledValues(when);v.g.gain.setTargetAtTime(0,when,0.035);v.end=when+0.3;}}}
+function playChord(midis,when,{vel=0.8,strum=0.022,damp=true,dur=2.9}={}){
+  if(damp)dampAt(when);[...midis].sort((a,b)=>a-b).forEach((m,i)=>playNote(m,when+i*strum,{vel:vel*(0.85+0.15*Math.random()),dur}));
+}
+function click(when,accent){const c=ac(),o=c.createOscillator(),g=c.createGain();o.frequency.value=accent?1600:1050;g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(accent?0.35:0.2,when+0.002);g.gain.exponentialRampToValueAtTime(0.0001,when+0.04);o.connect(g);g.connect(MASTER);o.start(when);o.stop(when+0.05);}
+function silence(){if(!AC)return;const now=AC.currentTime;for(const v of voices){try{v.g.gain.cancelScheduledValues(now);v.g.gain.setTargetAtTime(0,now,0.02);v.src.stop(now+0.15);}catch(e){}}voices=[];}
+
+/* one-shot sequences: [{t(sec), midis|midi, vel, dur}] */
+let oneShotTimers=[];
+function playSeq(events,onStep){
+  stopTransport();silence();oneShotTimers.forEach(clearTimeout);oneShotTimers=[];
+  const c=ac(),t0=c.currentTime+0.05;
+  events.forEach((e,i)=>{const w=t0+e.t;if(e.midis)playChord(e.midis,w,{vel:e.vel??0.8,damp:e.damp!==false,dur:e.dur??2.9,strum:e.strum??0.022});else playNote(e.midi,w,{vel:e.vel??0.85,dur:e.dur??1.2});
+    if(onStep)oneShotTimers.push(setTimeout(()=>onStep(i),(w-c.currentTime)*1000));});
+}
+const arp=(midis,step=0.17)=>[...midis].sort((a,b)=>a-b).map((m,i)=>({t:i*step,midi:m,dur:2}));
+
+/* ---------- transport (looping, scheduled) ---------- */
+let T=null;
+function startTransport(owner,bpm,getCycle,loop){
+  stopTransport();silence();
+  const c=ac(),spb=60/bpm;let cycle=0,cycleStart=c.currentTime+0.12,cur=getCycle(0),idx=0;
+  T={owner,timeouts:[],timer:null};const me=T;
+  function fire(ev,when){
+    if(ev.type==='chord')playChord(ev.midis,when,{vel:ev.vel??0.8,dur:ev.dur??2.9});
+    else if(ev.type==='note')playNote(ev.midi,when,{vel:ev.vel??0.9,dur:(ev.beats??1)*spb+0.15});
+    else if(ev.type==='click')click(when,ev.accent);
+    else if(ev.type==='ui')me.timeouts.push(setTimeout(ev.fn,Math.max(0,(when-c.currentTime)*1000)));
+  }
+  function tick(){
+    if(T!==me)return;const horizon=c.currentTime+0.2;
+    for(;;){
+      if(idx>=cur.events.length){const end=cycleStart+cur.length*spb;
+        if(!loop){if(end<=c.currentTime)stopTransport();return;}
+        if(end>horizon)return;cycle++;cycleStart=end;cur=getCycle(cycle);idx=0;continue;}
+      const ev=cur.events[idx],when=cycleStart+ev.t*spb;if(when>horizon)return;fire(ev,when);idx++;
+    }
+  }
+  T.timer=setInterval(tick,25);tick();
+}
+function stopTransport(){if(!T)return;const t=T;T=null;clearInterval(t.timer);t.timeouts.forEach(clearTimeout);silence();t.owner&&t.owner.onStop&&t.owner.onStop();}
+
+/* =====================================================================
+   RENDERING HELPERS
+   ===================================================================== */
+let LABEL='deg';const renderers=[];const reg=f=>{renderers.push(f);f();};
+const lab=t=>LABEL==='deg'?t.deg:t.name;
+const chips=tones=>tones.map(t=>`<span class="chip" style="--c:${degColor(t.deg)}">${t.name}<small>${t.deg}</small></span>`).join('');
+const el=(id)=>document.getElementById(id);
+const esc=s=>String(s);
+
+function chordDiagram(frets,root,q,{toneOverride}={}){
+  const tones=toneOverride||chordTones(root,q);
+  const W=128,H=150,x0=19,dx=16,y0=36,dy=21,nf=5;
+  const fr=frets.filter(f=>f!==null&&f>0),mx=Math.max(0,...fr),mn=fr.length?Math.min(...fr):1,start=mx<=4?1:mn;
+  let s=`<svg class="diag" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for(let i=0;i<=nf;i++){const y=y0+i*dy;s+=`<line x1="${x0}" y1="${y}" x2="${x0+5*dx}" y2="${y}" stroke="#596173" stroke-width="${i===0&&start===1?4:1}"/>`;}
+  for(let i=0;i<6;i++){const x=x0+i*dx;s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+nf*dy}" stroke="#7d8698" stroke-width="${1.6-i*0.15}"/>`;}
+  if(start>1)s+=`<text x="${x0+5*dx+10}" y="${y0+dy*0.68}" fill="#9aa3b2" font-size="10" font-family="sans-serif">${start}fr</text>`;
+  frets.forEach((f,i)=>{const x=x0+i*dx;
+    if(f===null){s+=`<text x="${x}" y="${y0-9}" fill="#7d8698" font-size="11" text-anchor="middle" font-family="sans-serif">×</text>`;return;}
+    const t=tones.find(t=>t.pc===mod(OPEN[i]+f));const col=t?degHex(t.deg):'#888',L=t?lab(t):'?';
+    if(f===0){s+=`<circle cx="${x}" cy="${y0-13}" r="6.5" fill="none" stroke="${col}" stroke-width="1.8"/><text x="${x}" y="${y0-10.2}" fill="${col}" font-size="7.5" font-weight="700" text-anchor="middle" font-family="sans-serif">${L}</text>`;return;}
+    const y=y0+(f-start+0.5)*dy;
+    s+=`<circle cx="${x}" cy="${y}" r="7.4" fill="${col}"/><text x="${x}" y="${y+3}" fill="#0b0d11" font-size="${L.length>2?6.5:8}" font-weight="800" text-anchor="middle" font-family="sans-serif">${L}</text>`;});
+  return s+'</svg>';
+}
+
+function keySelect(mode,pc,cls='k'){return `<select class="${cls}">${(mode==='minor'?MINOR_KEYS:MAJOR_KEYS).map((n,i)=>`<option value="${i}" ${i===pc?'selected':''}>${parseKey(n).name}${mode==='minor'?'m':''}</option>`).join('')}</select>`;}
+
+/* tone motion between two chords (pitch-class nearest moves) */
+function motionTable(a,b){
+  const rows=a.tones.map(t=>{let best=99,opts=[];for(const u of b.tones){let d=mod(u.pc-t.pc);if(d>6)d-=12;const ad=Math.abs(d);if(ad<best){best=ad;opts=[[u,d]];}else if(ad===best&&!opts.some(o=>o[0].pc===u.pc))opts.push([u,d]);}
+    const desc=opts.map(([u,d])=>`${u.name} <span class="muted">(${u.deg})</span>`).join(' or ');
+    const d=opts[0][1];const mv=d===0?'stays':(d>0?'↑ ':'↓ ')+(Math.abs(d)===1?'½ step':Math.abs(d)===2?'whole step':Math.abs(d)+' semitones');
+    return `<tr><td><span class="chip" style="--c:${degColor(t.deg)}">${t.name}<small>${t.deg}</small></span></td><td>→ ${desc}</td><td class="${Math.abs(d)===1?'half':''}">${mv}</td></tr>`;});
+  return `<table class="motion">${rows.join('')}</table>`;
+}
+
+/* guide-tone lines */
+function guideOf(c){return[c.tones.find(t=>t.deg.includes('3')),c.tones.find(t=>t.deg.includes('7'))];}
+function nearestMidi(pc,from){let best=null;for(let m=from-7;m<=from+7;m++)if(mod(m)===pc){const d=Math.abs(m-from);if(best===null||d<Math.abs(best-from)||(d===Math.abs(best-from)&&m<best))best=m;}return best;}
+function guideLines(chords){
+  const run=(gi,start)=>{let cur=nearestMidi(guideOf(chords[0])[gi].pc,start);const out=[{midi:cur,tone:guideOf(chords[0])[gi],chord:chords[0]}];
+    for(let i=1;i<chords.length;i++){let best=null,bt=null;for(const t of guideOf(chords[i])){const m=nearestMidi(t.pc,cur);if(best===null||Math.abs(m-cur)<Math.abs(best-cur)||(Math.abs(m-cur)===Math.abs(best-cur)&&m<best)){best=m;bt=t;}}out.push({midi:best,tone:bt,chord:chords[i]});cur=best;}
+    return out;};
+  return[run(0,65),run(1,60)];
+}
+function guideLineHTML(line){
+  return `<div class="gl">${line.map((n,i)=>{let a='';if(i>0){const d=n.midi-line[i-1].midi;a=`<span class="arrow ${Math.abs(d)===1?'half':''}">${d===0?'=':(d>0?'↑':'↓')+(Math.abs(d)===1?'½':Math.abs(d)===2?'1':Math.abs(d))}</span>`;}
+    return a+`<span class="g"><small>${n.chord.sym}</small><b style="color:${degHex(n.tone.deg)}">${n.tone.name}</b> <small>${n.tone.deg}</small></span>`;}).join('')}</div>`;
+}
+
+/* =====================================================================
+   PROGRESSIONS
+   ===================================================================== */
+const PROGS={
+  maj251:{mode:'major',title:'Major ii–V–I',chords:[
+    {d:2,o:2,q:'m7',rn:'ii7',sc:'dorian',b:4},{d:5,o:7,q:'dom7',rn:'V7',sc:'mixolydian',b:4},{d:1,o:0,q:'maj7',rn:'Imaj7',sc:'ionian',b:8}]},
+  min251:{mode:'minor',title:'Minor ii–V–i',chords:[
+    {d:2,o:2,q:'m7b5',rn:'iiø7',sc:'locrian',b:4},{d:5,o:7,q:'dom7b9',rn:'V7♭9',sc:'phrygdom',b:4},{d:1,o:0,q:'m7',rn:'i m7',sc:'aeolian',b:8}]},
+};
+const DRILLS=[
+  {id:'A',mode:'major',title:'A · Major ii–V–I',sub:'The core progression. Set it to "Up a 4th" and it works through all 12 keys. Listen for the 3rd of the V7 rising into the tonic.',
+   chords:PROGS.maj251.chords},
+  {id:'B',mode:'minor',title:'B · Minor iiø7–V7♭9–i',sub:'Darker and heavier. The ♭9 of the V7 falls to the 5th of i, and the leading tone rises to the root.',
+   chords:PROGS.min251.chords},
+  {id:'C',mode:'major',title:'C · Major, then parallel minor',sub:'Same tonic, two moods. Only a few notes change between Dm7 and Dm7♭5, and between Cmaj7 and Cm7.',
+   chords:[{d:2,o:2,q:'m7',rn:'ii7',b:4},{d:5,o:7,q:'dom7',rn:'V7',b:4},{d:1,o:0,q:'maj7',rn:'Imaj7',b:4},
+           {d:2,o:2,q:'m7b5',rn:'iiø7',b:4},{d:5,o:7,q:'dom7b9',rn:'V7♭9',b:4},{d:1,o:0,q:'m7',rn:'i m7',b:4}]},
+  {id:'D',mode:'major',title:'D · Tonicize the relative minor',sub:'Imaj7 → a minor ii–V borrowed from the vi key → vi. This is the most common small key change in pop and jazz.',
+   chords:[{d:1,o:0,q:'maj7',rn:'Imaj7',b:4},{d:7,o:11,q:'m7b5',rn:'iiø7/vi',b:4},{d:3,o:4,q:'dom7b9',rn:'V7♭9/vi',b:4},{d:6,o:9,q:'m7',rn:'vi7',b:4}]},
+  {id:'E',mode:'major',title:'E · Turnaround I–VI7–ii–V',sub:'VI7 is the secondary dominant of ii. In C, A7 carries a C♯ that pulls up to D.',
+   chords:[{d:1,o:0,q:'maj7',rn:'Imaj7',b:4},{d:6,o:9,q:'dom7',rn:'V7/ii',b:4},{d:2,o:2,q:'m7',rn:'ii7',b:4},{d:5,o:7,q:'dom7',rn:'V7',b:4}]},
+  {id:'F',mode:'major',title:'F · Cycle of dominants',sub:'Each dominant resolves to another dominant until the last one finally releases to I. Follow the 3rd of each chord: it falls a half step to become the next ♭7.',
+   chords:[{d:3,o:4,q:'dom7',rn:'V7/vi',b:4},{d:6,o:9,q:'dom7',rn:'V7/ii',b:4},{d:2,o:2,q:'dom7',rn:'V7/V',b:4},{d:5,o:7,q:'dom7',rn:'V7',b:4},{d:1,o:0,q:'maj7',rn:'Imaj7',b:8}]},
+  {id:'G',mode:'major',title:'G · Pivot up a whole step',sub:'iii7 in the old key is ii7 in the new one. The modulation slips in through a chord both keys share. It is preset to "Up a whole step", so it keeps climbing.',motion:'2',
+   chords:[{d:1,o:0,q:'maj7',rn:'Imaj7',b:4},{d:3,o:4,q:'m7',rn:'iii7 = ii7 of new key',b:4},{d:6,o:9,q:'dom7',rn:'V7 of new key',b:4},{d:2,o:2,q:'maj7',rn:'new Imaj7',b:4}]},
+  {id:'H',mode:'major',title:'H · Tritone substitution',sub:'♭II7 replaces V7. The bass slides down by half steps while the tritone resolves exactly as it does from V7.',
+   chords:[{d:2,o:2,q:'m7',rn:'ii7',b:4},{d:2,o:1,q:'dom7',rn:'subV7 (♭II7)',b:4},{d:1,o:0,q:'maj7',rn:'Imaj7',b:8}]},
+];
+const MOTIONS=[['0','Stay in key'],['5','Up a 4th (circle of 4ths)'],['-2','Down a whole step'],['2','Up a whole step'],['3','Up a minor 3rd'],['1','Up a half step'],['r','Random key']];
+
+/* =====================================================================
+   WIDGET: progression player
+   ===================================================================== */
+function makePlayer(host,prog,o={}){
+  const st={key:o.key??0,bpm:o.bpm??76,motion:prog.motion??o.motion??'0',click:false,shell:false,plan:[]};
+  const box=document.createElement('div');box.className='player';host.appendChild(box);
+  box.innerHTML=`<div class="ph"><div><div class="ptitle">${prog.title}</div><div class="psub">${prog.sub||''}</div></div><div class="pkey"></div></div>
+   <div class="controls">
+     <label>Key ${keySelect(prog.mode,st.key)}</label>
+     <label>Tempo <input type="range" class="bpm" min="40" max="160" value="${st.bpm}"><span class="bv">${st.bpm}</span></label>
+     ${o.noMotion?'':`<label>After each pass <select class="mo">${MOTIONS.map(([v,t])=>`<option value="${v}" ${v===st.motion?'selected':''}>${t}</option>`).join('')}</select></label>`}
+     <label><input type="checkbox" class="sh"> Shells</label>
+     <label><input type="checkbox" class="clk"> Click</label>
+     <button class="btn primary play">▶ Play</button>
+   </div><div class="cards"></div><div class="guide"></div>`;
+  const $=s=>box.querySelector(s);const cards=$('.cards'),pkey=$('.pkey'),guide=$('.guide'),btn=$('.play');
+  const owner={onStop(){btn.textContent='▶ Play';st.plan=[];draw(compute(st.key));}};
+  function keyAt(i){while(st.plan.length<=i){const prev=st.plan.length?st.plan[st.plan.length-1]:st.key;let n;
+      if(!st.plan.length)n=st.key;else if(st.motion==='r'){do{n=Math.floor(Math.random()*12);}while(n===prev);}else n=mod(prev+parseInt(st.motion));st.plan.push(n);}return st.plan[i];}
+  function compute(kpc){const key=keyObj(kpc,prog.mode),chords=buildChords(prog,key);let vs=voiceLead(chords);if(st.shell)vs=vs.map((v,i)=>shellOf(v,chords[i]));return{key,chords,vs};}
+  function draw(d,nextPc){
+    cards.innerHTML=d.chords.map((c,i)=>`<div class="card" data-i="${i}"><div class="sym">${c.sym}</div><div class="rn">${c.rn}</div>${chordDiagram(d.vs[i].frets,c.root,c.q)}<div class="tones">${chips(c.tones)}</div></div>`).join('');
+    cards.querySelectorAll('.card').forEach(cd=>cd.onclick=()=>{const i=+cd.dataset.i;playSeq([{t:0,midis:midisOf(d.vs[i].frets)}]);});
+    const kn=d.key.name+(prog.mode==='minor'?' minor':' major');
+    pkey.innerHTML=`Key<b>${kn}</b>${nextPc!==undefined&&st.motion!=='0'?`next: ${keyObj(nextPc,prog.mode).name}${prog.mode==='minor'?'m':''}`:''}`;
+    if(o.guide!==false){const [a,b]=guideLines(d.chords);guide.innerHTML=`<div class="muted" style="font-size:13px">Guide-tone lines (3rds &amp; 7ths, smallest move; ½ = half step, 1 = whole step):</div>${guideLineHTML(a)}${guideLineHTML(b)}`;}
+    box._d=d;
+  }
+  const setActive=i=>cards.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('active',j===i));
+  function getCycle(ci){
+    const kpc=keyAt(ci),next=keyAt(ci+1),d=compute(kpc);const ev=[];let t=0;
+    ev.push({t:0,type:'ui',fn:()=>{draw(d,next);setActive(0);}});
+    d.chords.forEach((c,i)=>{const m=midisOf(d.vs[i].frets);if(i>0)ev.push({t,type:'ui',fn:()=>setActive(i)});
+      for(let k=0;k<c.b;k+=2)ev.push({t:t+k,type:'chord',midis:m,vel:k===0?0.85:0.5});
+      if(st.click)for(let k=0;k<c.b;k++)ev.push({t:t+k,type:'click',accent:k%4===0});t+=c.b;});
+    ev.sort((a,b)=>a.t-b.t);return{events:ev,length:t};
+  }
+  btn.onclick=()=>{if(T&&T.owner===owner){stopTransport();return;}st.plan=[];btn.textContent='■ Stop';startTransport(owner,st.bpm,getCycle,true);};
+  $('.k').onchange=e=>{st.key=+e.target.value;if(T&&T.owner===owner)stopTransport();else draw(compute(st.key));};
+  $('.bpm').oninput=e=>{st.bpm=+e.target.value;$('.bv').textContent=st.bpm;};
+  $('.bpm').onchange=()=>{if(T&&T.owner===owner){stopTransport();btn.click();}};
+  if($('.mo'))$('.mo').onchange=e=>{st.motion=e.target.value;st.plan=[];};
+  $('.clk').onchange=e=>st.click=e.target.checked;
+  $('.sh').onchange=e=>{st.shell=e.target.checked;if(!(T&&T.owner===owner))draw(compute(st.key));};
+  renderers.push(()=>{if(box._d)draw(compute(st.key));});
+  draw(compute(st.key));
+}
+
+/* =====================================================================
+   LESSON 1: explorer + morph
+   ===================================================================== */
+const MAIN5=['maj7','dom7','m7','m7b5','dim7'];
+const ST={root:9,q:'maj7'};
+function bestFor(rootPc,q,s){const vs=voicings(rootPc,q).filter(v=>v.s===s);return vs.find(v=>v.f>=1&&v.f<=12)||vs[0];}
+function renderExplorer(){
+  const host=el('explorer');const key=parseKey(MAJOR_KEYS[ST.root]);const root=mkRoot(key.li,key.pc);const ch=mkChord(root,ST.q);
+  const semis=QUAL[ST.q].tones.map(t=>t[0]);const stack=semis.slice(1).map((s,i)=>({3:'m3',4:'M3'}[s-semis[i]])).join(' + ');
+  const v6=bestFor(root.pc,ST.q,6),v5=bestFor(root.pc,ST.q,5);
+  host.innerHTML=`<div class="player">
+    <div class="controls"><label>Root <select id="exRoot">${MAJOR_KEYS.map((n,i)=>`<option value="${i}" ${i===ST.root?'selected':''}>${parseKey(n).name}</option>`).join('')}</select></label>
+    <span class="seg">${MAIN5.map(q=>`<button data-q="${q}" class="${q===ST.q?'on':''}">${QUAL[q].sym}</button>`).join('')}</span></div>
+    <div class="row" style="gap:24px;align-items:center">
+      ${[v6,v5].map((v,i)=>`<div class="card" data-v="${i}" style="width:160px"><div class="sym">${ch.sym}</div><div class="rn">root on ${v.s}th string</div>${chordDiagram(v.frets,root,ST.q)}
+        <div class="row" style="justify-content:center;gap:4px"><button class="btn sm" data-play="${i}">▶ Strum</button><button class="btn sm" data-arp="${i}">↗ Arp</button></div></div>`).join('')}
+      <div style="flex:1;min-width:240px"><div style="font-size:22px;font-weight:700">${ch.sym} <span class="muted" style="font-size:15px">— ${QUAL[ST.q].name}</span></div>
+        <div class="formula">Formula: <b>${ch.tones.map(t=>t.deg).join(' – ')}</b></div>
+        <div class="formula">Thirds stacked: <b>${stack}</b></div>
+        <div style="margin-top:6px">${chips(ch.tones)}</div>
+        <p class="muted" style="font-size:14px">${{maj7:'Major triad plus a major 7th, a half step below the octave. Stable and lush: I and IV in major.',dom7:'Major triad plus a minor 7th. The 3rd and ♭7 form a tritone, so it wants to resolve up a 4th: V7 in major and minor.',m7:'Minor triad plus a minor 7th. Smooth and versatile: ii, iii and vi in major, i and iv in minor.',m7b5:'Diminished triad plus a minor 7th: vii in major, ii in minor. Unstable, usually heads to a dominant.',dim7:'Only minor thirds, so it is symmetrical. Two tritones, maximum tension: vii in harmonic minor.'}[ST.q]}</p></div>
+    </div></div>`;
+  const vs=[v6,v5];
+  el('exRoot').onchange=e=>{ST.root=+e.target.value;renderExplorer();renderMorph();};
+  host.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ST.q=b.dataset.q;renderExplorer();});
+  host.querySelectorAll('[data-play]').forEach(b=>b.onclick=e=>{e.stopPropagation();playSeq([{t:0,midis:midisOf(vs[+b.dataset.play].frets)}]);});
+  host.querySelectorAll('[data-arp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=midisOf(vs[+b.dataset.arp].frets);playSeq([...arp(m,0.28),{t:m.length*0.28+0.2,midis:m}]);});
+  host.querySelectorAll('.card[data-v]').forEach(c=>c.onclick=()=>playSeq([{t:0,midis:midisOf(vs[+c.dataset.v].frets)}]));
+}
+function renderMorph(){
+  const host=el('morph');const key=parseKey(MAJOR_KEYS[ST.root]);const root=mkRoot(key.li,key.pc);
+  const b5=mod(root.pc-9),b6=mod(root.pc-4);let s,f;
+  if(b5>=2&&b5<=10){s=5;f=b5;}else if(b6>=2&&b6<=10){s=6;f=b6;}else{s=5;f=b5<2?b5+12:b5;}
+  const steps=['','lower the 7th','lower the 3rd','lower the 5th','lower the 7th again'];
+  const items=MAIN5.map(q=>({q,frets:QUAL[q].shapes[s].map(v=>v===null?null:v+f),ch:mkChord(root,q)}));
+  host.innerHTML=`<div class="player"><div class="row" style="align-items:center;gap:6px">${items.map((it,i)=>`${i?`<div class="muted" style="font-size:12px;text-align:center;width:70px">→<br>${steps[i]}</div>`:''}<div class="card" data-i="${i}" style="width:130px"><div class="sym">${it.ch.sym}</div>${chordDiagram(it.frets,root,it.q)}</div>`).join('')}</div>
+    <div class="controls"><button class="btn primary" id="morphPlay">▶ Play the morph</button><span>Root ${root.name} on the ${s}th string (change the root in the explorer above)</span></div></div>`;
+  const cs=host.querySelectorAll('.card');const act=i=>cs.forEach((c,j)=>c.classList.toggle('active',j===i));
+  cs.forEach(c=>c.onclick=()=>{act(+c.dataset.i);playSeq([{t:0,midis:midisOf(items[+c.dataset.i].frets)}]);});
+  el('morphPlay').onclick=()=>playSeq(items.map((it,i)=>({t:i*1.5,midis:midisOf(it.frets)})),act);
+}
+
+/* =====================================================================
+   LESSON 2: tension demo + ladder
+   ===================================================================== */
+function renderTension(){
+  const G7=[3,2,0,0,0,1],C=[null,3,2,0,1,0],G=[3,2,0,0,0,3],Gm7=[3,2,0,0,0,2],E7=[0,2,2,1,3,0],Am=[null,0,2,2,1,0];
+  const rG=mkRoot(4,7),rC=mkRoot(0,0),rE=mkRoot(2,4),rA=mkRoot(5,9);
+  const m=midisOf;
+  const demos=[
+    ['Tritone alone: B + F',[{t:0,midis:[59,65],dur:2.5}]],
+    ['Tritone → C + E',[{t:0,midis:[59,65]},{t:1.4,midis:[60,64]}]],
+    ['G → C (triad, no 7th)',[{t:0,midis:m(G)},{t:1.5,midis:m(C)}]],
+    ['G7 → C',[{t:0,midis:m(G7)},{t:1.5,midis:m(C)}]],
+    ['Gmaj7 → C (no tritone)',[{t:0,midis:m(Gm7)},{t:1.5,midis:m(C)}]],
+    ['G7 … left hanging',[{t:0,midis:m(G7),dur:2.9}]],
+    ['E7 → Am (minor)',[{t:0,midis:m(E7)},{t:1.5,midis:m(Am)}]],
+  ];
+  el('tensionDemo').innerHTML=`<div class="player">
+    <div class="row" style="align-items:center">
+      <div class="card" style="width:130px"><div class="sym">G7</div><div class="rn">open</div>${chordDiagram(G7,rG,'dom7')}</div><div class="to" style="font-size:26px;color:var(--accent)">→</div>
+      <div class="card" style="width:130px"><div class="sym">C</div><div class="rn">open</div>${chordDiagram(C,rC,'maj')}</div>
+      <div style="width:30px"></div>
+      <div class="card" style="width:130px"><div class="sym">E7</div><div class="rn">open</div>${chordDiagram(E7,rE,'dom7')}</div><div class="to" style="font-size:26px;color:var(--accent)">→</div>
+      <div class="card" style="width:130px"><div class="sym">Am</div><div class="rn">open</div>${chordDiagram(Am,rA,'min')}</div>
+    </div>
+    <div class="controls">${demos.map((d,i)=>`<button class="btn" data-d="${i}">▶ ${d[0]}</button>`).join('')}</div>
+    <p class="muted" style="font-size:14px">Compare <b>G → C</b>, <b>G7 → C</b> and <b>Gmaj7 → C</b>. The 7th turns a plain chord change into a resolution. Gmaj7's F♯ leads up to G, not toward C, so the pull is gone. In E7 → Am, G♯ rises to A and D (2nd string, 3rd fret) falls to C.</p></div>`;
+  el('tensionDemo').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>playSeq(demos[+b.dataset.d][1]));
+  const L=[['Major 7th',22,'Stable, colorful home'],['Minor 7th',30,'Soft and mobile'],['Half-diminished',60,'Leans to a dominant'],['Dominant 7th',80,'Tritone, pulls up a 4th'],['Dominant 7♭9',90,'Tritone + ♭9 half step'],['Diminished 7th',98,'Two tritones, pulls 4 ways']];
+  el('ladder').innerHTML=L.map(([n,w,d])=>`<div>${n}</div><div><div class="b" style="width:${w}%"></div></div><div class="muted">${d}</div>`).join('');
+}
+
+/* =====================================================================
+   DIATONIC TABLE WIDGET
+   ===================================================================== */
+const DIA_MAJOR=[{d:1,o:0,q:'maj7',rn:'Imaj7',fn:'Tonic'},{d:2,o:2,q:'m7',rn:'ii7',fn:'Predominant'},{d:3,o:4,q:'m7',rn:'iii7',fn:'Tonic'},{d:4,o:5,q:'maj7',rn:'IVmaj7',fn:'Predominant'},{d:5,o:7,q:'dom7',rn:'V7',fn:'Dominant'},{d:6,o:9,q:'m7',rn:'vi7',fn:'Tonic'},{d:7,o:11,q:'m7b5',rn:'viiø7',fn:'Dominant'}];
+const DIA_NAT=[{d:1,o:0,q:'m7',rn:'i m7',fn:'Tonic'},{d:2,o:2,q:'m7b5',rn:'iiø7',fn:'Predominant'},{d:3,o:3,q:'maj7',rn:'♭IIImaj7',fn:'Tonic'},{d:4,o:5,q:'m7',rn:'iv m7',fn:'Predominant'},{d:5,o:7,q:'m7',rn:'v m7',fn:'weak dominant'},{d:6,o:8,q:'maj7',rn:'♭VImaj7',fn:'Predominant'},{d:7,o:10,q:'dom7',rn:'♭VII7',fn:'subtonic'}];
+const DIA_HARM=[{d:1,o:0,q:'mMaj7',rn:'i m(maj7)',fn:'Tonic'},{d:2,o:2,q:'m7b5',rn:'iiø7',fn:'Predominant'},{d:3,o:3,q:'maj7s5',rn:'♭III+maj7',fn:'Tonic'},{d:4,o:5,q:'m7',rn:'iv m7',fn:'Predominant'},{d:5,o:7,q:'dom7',rn:'V7',fn:'Dominant'},{d:6,o:8,q:'maj7',rn:'♭VImaj7',fn:'Predominant'},{d:7,o:11,q:'dim7',rn:'vii°7',fn:'Dominant'}];
+function makeDiatonic(host,mode,rows,startKey){
+  const st={key:startKey};const box=document.createElement('div');box.className='player';host.appendChild(box);
+  function draw(){
+    const key=keyObj(st.key,mode);
+    box.innerHTML=`<div class="controls"><label>Key ${keySelect(mode,st.key)}</label>${rows.map((r,i)=>`<button class="btn" data-row="${i}">▶ Play ${r.label} ascending</button>`).join('')}</div>`+
+      rows.map((r,ri)=>{const chords=r.chords.map(c=>chordInKey(key,c));const vs=voiceLead(chords,3);r._c=chords;r._v=vs;
+        return `<div class="muted" style="margin-top:6px;font-weight:600">${r.label}${r.note?` <span style="font-weight:400">— ${r.note}</span>`:''}</div><div class="cards" data-r="${ri}">${chords.map((c,i)=>{const diff=r.diffWith&&rows[r.diffWith-1].chords[i].q!==c.q;
+          return `<div class="card" data-i="${i}" style="${diff?'border-color:var(--accent2)':''}"><div class="fn">${c.fn}</div><div class="sym">${c.sym}</div><div class="rn">${c.rn}</div>${chordDiagram(vs[i].frets,c.root,c.q)}<div class="tones">${chips(c.tones)}</div></div>`;}).join('')}</div>`;}).join('');
+    box.querySelector('.k').onchange=e=>{st.key=+e.target.value;draw();};
+    box.querySelectorAll('.cards').forEach(cs=>{const r=rows[+cs.dataset.r];cs.querySelectorAll('.card').forEach(c=>c.onclick=()=>playSeq([{t:0,midis:midisOf(r._v[+c.dataset.i].frets)}]));});
+    box.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{const r=rows[+b.dataset.row],cards=box.querySelectorAll(`.cards[data-r="${b.dataset.row}"] .card`);
+      playSeq(r._v.map((v,i)=>({t:i*1.1,midis:midisOf(v.frets)})).concat([{t:7*1.1,midis:midisOf(r._v[0].frets).map(m=>m+12).filter(m=>m<=84)}]),i=>cards.forEach((c,j)=>c.classList.toggle('active',j===i)));});
+  }
+  reg(draw);
+}
+
+/* =====================================================================
+   RESOLUTION GALLERY
+   ===================================================================== */
+const GAL_MAJOR=[
+  {a:{d:5,o:7,q:'dom7',rn:'V7'},b:{d:1,o:0,q:'maj',rn:'I'},t:'Authentic cadence',n:'The strongest resolution there is. The tritone closes onto the tonic: 3rd up a half step to the root, ♭7 down a half step to the 3rd.'},
+  {a:{d:5,o:7,q:'dom7',rn:'V7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7'},t:'Authentic cadence, jazz version',n:'Same move landing on Imaj7. The leading tone can now stay put as the maj7 of I, a softer and more colorful arrival.'},
+  {a:{d:7,o:11,q:'m7b5',rn:'viiø7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7'},t:'Leading-tone resolution',n:'viiø7 is G7 with no root (B D F A in C). Same tritone, lighter sound. Every voice moves by step.'},
+  {a:{d:2,o:2,q:'m7',rn:'ii7'},b:{d:5,o:7,q:'dom7',rn:'V7'},t:'Predominant → dominant',n:'The root falls a 5th. The ♭7 of ii slides down a half step to become the 3rd of V. This one half step drives the ii–V.'},
+  {a:{d:5,o:7,q:'dom7',rn:'V7'},b:{d:6,o:9,q:'m7',rn:'vi7'},t:'Deceptive cadence',n:'The tendency tones resolve as expected (B→C, F→E), but the bass steps up to vi instead. The ear expects home and gets a minor chord.'},
+  {a:{d:4,o:5,q:'maj7',rn:'IVmaj7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7'},t:'Plagal ("amen") motion',n:'No tritone, so the pull is gentle. Notice that no voice moves by half step except the 3rd of IV down to the 3rd of I.'},
+  {a:{d:3,o:4,q:'m7',rn:'iii7'},b:{d:6,o:9,q:'m7',rn:'vi7'},t:'Root down a 5th (tonic → tonic)',n:'The same root motion as V → I, but between two stable chords. It moves the harmony forward with little tension.'},
+];
+const GAL_MINOR=[
+  {a:{d:5,o:7,q:'dom7',rn:'V7'},b:{d:1,o:0,q:'m7',rn:'i m7'},t:'Authentic cadence in minor',n:'The leading tone rises a half step. The ♭7 now falls a whole step, to the minor 3rd.'},
+  {a:{d:5,o:7,q:'dom7b9',rn:'V7♭9'},b:{d:1,o:0,q:'m7',rn:'i m7'},t:'With the ♭9',n:'The ♭9 is the key\'s ♭6. It falls a half step to the 5th of i, which gives a second half-step pull.'},
+  {a:{d:7,o:11,q:'dim7',rn:'vii°7'},b:{d:1,o:0,q:'m7',rn:'i m7'},t:'Fully diminished leading-tone chord',n:'This is V7♭9 without its root. Every note is a half or whole step from a note of i.'},
+  {a:{d:2,o:2,q:'m7b5',rn:'iiø7'},b:{d:5,o:7,q:'dom7b9',rn:'V7♭9'},t:'Minor predominant → dominant',n:'Three common tones. Only the ♭7 of ii moves, down a half step to the leading tone.'},
+  {a:{d:4,o:5,q:'m7',rn:'iv m7'},b:{d:5,o:7,q:'dom7',rn:'V7'},t:'iv → V',n:'The ♭3 of iv (A♭ in C minor) falls to the 5th of V, and the bass steps up.'},
+  {a:{d:5,o:7,q:'dom7',rn:'V7'},b:{d:6,o:8,q:'maj7',rn:'♭VImaj7'},t:'Deceptive cadence in minor',n:'The bass rises a half step to ♭VI. It is a strong surprise that lifts the mood without resolving.'},
+  {a:{d:5,o:7,q:'dom7',rn:'V7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7 (Picardy)'},t:'Picardy third',n:'The same V7 resolves to the major tonic. Because V7 is shared, a minor key can end in major.'},
+];
+const GAL_SEC=[
+  {a:{d:6,o:9,q:'dom7',rn:'V7/ii'},b:{d:2,o:2,q:'m7',rn:'ii7'},t:'V7/ii',n:'The C♯ in A7 (in C) is the leading tone of D.'},
+  {a:{d:7,o:11,q:'dom7',rn:'V7/iii'},b:{d:3,o:4,q:'m7',rn:'iii7'},t:'V7/iii',n:'B7 → Em7. D♯ leads to E.'},
+  {a:{d:1,o:0,q:'dom7',rn:'V7/IV'},b:{d:4,o:5,q:'maj7',rn:'IVmaj7'},t:'V7/IV',n:'Add a ♭7 to the tonic and it becomes a dominant pointing at IV. Common in blues and gospel.'},
+  {a:{d:2,o:2,q:'dom7',rn:'V7/V'},b:{d:5,o:7,q:'dom7',rn:'V7'},t:'V7/V',n:'D7 → G7. F♯ leads up to G, then the G7 still has to resolve: tension stacked on tension.'},
+  {a:{d:3,o:4,q:'dom7',rn:'V7/vi'},b:{d:6,o:9,q:'m7',rn:'vi7'},t:'V7/vi',n:'E7 → Am7. G♯ leads to A. This is the doorway to the relative minor.'},
+  {a:{d:2,o:1,q:'dom7',rn:'subV7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7'},t:'Tritone substitution',n:'D♭7 shares F and C♭(B) with G7. The bass slides down a half step to the root.'},
+  {a:{d:7,o:10,q:'dom7',rn:'♭VII7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7'},t:'"Backdoor" dominant',n:'B♭7 → C, borrowed from C minor. A♭ falls to G and D stays. It sounds like a soft, soulful arrival.'},
+  {a:{d:4,o:5,q:'m7',rn:'iv m7'},b:{d:1,o:0,q:'maj7',rn:'Imaj7'},t:'Minor plagal (borrowed iv)',n:'Fm7 → Cmaj7. The A♭ (♭6) falls a half step to G. It is bittersweet.'},
+];
+function makeGallery(host,mode,pairs,startKey){
+  const st={key:startKey};const box=document.createElement('div');host.appendChild(box);
+  function draw(){
+    const key=keyObj(st.key,mode);
+    box.innerHTML=`<div class="controls"><label>Key ${keySelect(mode,st.key)}</label><span>Click a pair to hear it.</span></div>`+pairs.map((p,i)=>{
+      const A=chordInKey(key,p.a),B=chordInKey(key,p.b);const va=pickVoicing(A.root.pc,A.q,5),vb=pickVoicing(B.root.pc,B.q,va.f);p._m=[midisOf(va.frets),midisOf(vb.frets)];
+      return `<div class="pair"><div class="pd"><div class="cardmini"><div class="sym">${A.sym}</div><div class="rn" style="color:var(--accent);font-size:12px">${A.rn}</div>${chordDiagram(va.frets,A.root,A.q)}</div><div class="to">→</div><div class="cardmini"><div class="sym">${B.sym}</div><div class="rn" style="color:var(--accent);font-size:12px">${B.rn}</div>${chordDiagram(vb.frets,B.root,B.q)}</div></div>
+        <div><div class="ttl">${p.t}</div><div class="muted" style="font-size:14px">${p.n}</div><div class="controls"><button class="btn sm" data-p="${i}">▶ Hear it</button><button class="btn sm" data-p2="${i}">▶ Twice, slowly</button></div>${motionTable(A,B)}</div></div>`;}).join('');
+    box.querySelector('.k').onchange=e=>{st.key=+e.target.value;draw();};
+    box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const m=pairs[+b.dataset.p]._m;playSeq([{t:0,midis:m[0]},{t:1.6,midis:m[1]}]);});
+    box.querySelectorAll('[data-p2]').forEach(b=>b.onclick=()=>{const m=pairs[+b.dataset.p2]._m;playSeq([{t:0,midis:m[0]},{t:2.2,midis:m[1]},{t:4.6,midis:m[0]},{t:6.8,midis:m[1]}]);});
+  }
+  reg(draw);
+}
+
+/* =====================================================================
+   DIMINISHED DEMO
+   ===================================================================== */
+function renderDim(){
+  const host=el('dimDemo');const st={key:0};const box=document.createElement('div');box.className='player';host.appendChild(box);
+  function draw(){
+    const base=st.key;// lowest leading tone pc = base-1
+    const items=[0,3,6,9].map(k=>{const tonic=keyObj(mod(base+k),'minor');const lt=mkRoot(tonic.li-1,tonic.pc-1);const dim=mkChord(lt,'dim7');const res=mkChord(mkRoot(tonic.li,tonic.pc),'m7');return{dim,res};});
+    box.innerHTML=`<div class="controls"><label>Start key ${keySelect('minor',st.key)}</label><span>All four °7 chords below contain the same four notes.</span></div><div class="row">${items.map((it,i)=>{const va=pickVoicing(it.dim.root.pc,'dim7',5),vb=pickVoicing(it.res.root.pc,'m7',va.f);it.m=[midisOf(va.frets),midisOf(vb.frets)];
+      return `<div class="card" style="width:auto;display:flex;gap:2px;align-items:center" data-i="${i}"><div><div class="sym">${it.dim.sym}</div>${chordDiagram(va.frets,it.dim.root,'dim7')}</div><div class="to" style="color:var(--accent)">→</div><div><div class="sym">${it.res.sym}</div>${chordDiagram(vb.frets,it.res.root,'m7')}</div></div>`;}).join('')}</div>
+      <p class="muted" style="font-size:14px">Notes: ${chips(items[0].dim.tones)}. Each resolution raises one of these notes by a half step to the new root.</p>`;
+    box.querySelector('.k').onchange=e=>{st.key=+e.target.value;draw();};
+    box.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const m=items[+c.dataset.i].m;playSeq([{t:0,midis:m[0]},{t:1.5,midis:m[1]}]);});
+  }
+  reg(draw);
+}
+
+/* =====================================================================
+   EAR TRAINING
+   ===================================================================== */
+function makeEar1(host){
+  const st={score:0,total:0,cur:null,answered:false};
+  host.innerHTML=`<h4>Ear game 1: name the quality</h4><p class="muted" style="font-size:14px">A random 7th chord plays. Which quality is it?</p>
+   <div class="controls"><button class="btn primary nx">▶ New chord</button><button class="btn rp">↺ Replay</button><button class="btn ap">↗ Arpeggiate</button><span>Score <span class="score">0/0</span></span></div>
+   <div class="opts row">${MAIN5.map(q=>`<button class="btn" data-q="${q}">${QUAL[q].name}</button>`).join('')}</div><div class="feedback"></div>`;
+  const $=s=>host.querySelector(s);
+  const play=()=>st.cur&&playSeq([{t:0,midis:st.cur.m}]);
+  $('.nx').onclick=()=>{const q=MAIN5[Math.floor(Math.random()*5)],pc=Math.floor(Math.random()*12);const v=pickVoicing(pc,q,3+Math.floor(Math.random()*6));st.cur={q,m:midisOf(v.frets),pc};st.answered=false;$('.feedback').textContent='';$('.feedback').className='feedback';play();};
+  $('.rp').onclick=play;$('.ap').onclick=()=>st.cur&&playSeq(arp(st.cur.m,0.3));
+  host.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(!st.cur||st.answered)return;st.answered=true;st.total++;const ok=b.dataset.q===st.cur.q;if(ok)st.score++;
+    const name=keyObj(st.cur.pc,'major').name+QUAL[st.cur.q].sym;$('.feedback').textContent=ok?`✓ Yes, ${name}`:`✗ It was ${name} (${QUAL[st.cur.q].name})`;$('.feedback').className='feedback '+(ok?'ok':'no');$('.score').textContent=`${st.score}/${st.total}`;});
+}
+function makeEar2(host){
+  const st={score:0,total:0,cur:null,answered:false};
+  host.innerHTML=`<h4>Ear game 2: major or minor home?</h4><p class="muted" style="font-size:14px">A ii–V–I in a random key. Did it resolve to major or minor?</p>
+   <div class="controls"><button class="btn primary nx">▶ New progression</button><button class="btn rp">↺ Replay</button><span>Score <span class="score">0/0</span></span></div>
+   <div class="row"><button class="btn" data-a="major">Major</button><button class="btn" data-a="minor">Minor</button></div><div class="feedback"></div>`;
+  const $=s=>host.querySelector(s);
+  const play=()=>st.cur&&playSeq(st.cur.vs.map((v,i)=>({t:i*1.3,midis:midisOf(v.frets)})));
+  $('.nx').onclick=()=>{const mode=Math.random()<0.5?'major':'minor',pc=Math.floor(Math.random()*12);const prog=mode==='major'?PROGS.maj251:PROGS.min251;const key=keyObj(pc,mode);const ch=buildChords(prog,key);st.cur={mode,vs:voiceLead(ch,3+Math.floor(Math.random()*5)),label:ch.map(c=>c.sym).join(' – ')};st.answered=false;$('.feedback').textContent='';play();};
+  $('.rp').onclick=play;
+  host.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(!st.cur||st.answered)return;st.answered=true;st.total++;const ok=b.dataset.a===st.cur.mode;if(ok)st.score++;
+    $('.feedback').textContent=(ok?'✓ ':'✗ ')+`${st.cur.mode}: ${st.cur.label}`;$('.feedback').className='feedback '+(ok?'ok':'no');$('.score').textContent=`${st.score}/${st.total}`;});
+}
+
+/* =====================================================================
+   FINAL LESSON: fretboard map
+   ===================================================================== */
+function fretboardSVG(cellFn,frets=15){
+  const L=40,fw=52,top=20,sp=24,W=L+fw*frets+16,H=top+sp*5+34;
+  let s=`<svg class="fb" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const midY=top+sp*2.5;
+  [3,5,7,9,15].forEach(f=>{if(f<=frets)s+=`<circle cx="${L+(f-0.5)*fw}" cy="${midY}" r="6" fill="#232834"/>`;});
+  if(frets>=12)s+=`<circle cx="${L+11.5*fw}" cy="${top+sp*1.5}" r="6" fill="#232834"/><circle cx="${L+11.5*fw}" cy="${top+sp*3.5}" r="6" fill="#232834"/>`;
+  for(let f=0;f<=frets;f++)s+=`<line x1="${L+f*fw}" y1="${top}" x2="${L+f*fw}" y2="${top+sp*5}" stroke="${f===0?'#c9ced8':'#3a404d'}" stroke-width="${f===0?5:2}"/>`;
+  for(let i=0;i<6;i++){const y=top+i*sp;s+=`<line x1="${L-26}" y1="${y}" x2="${L+frets*fw}" y2="${y}" stroke="#7d8698" stroke-width="${0.8+i*0.32}"/>`;}
+  for(let f=1;f<=frets;f++)s+=`<text x="${L+(f-0.5)*fw}" y="${top+sp*5+22}" fill="#6b7383" font-size="11" text-anchor="middle" font-family="sans-serif">${f}</text>`;
+  for(let str=0;str<6;str++)for(let f=0;f<=frets;f++){const c=cellFn(str,f,OPEN[str]+f);if(!c)continue;
+    const x=f===0?L-16:L+(f-0.5)*fw,y=top+(5-str)*sp;
+    if(c.ring)s+=`<circle cx="${x}" cy="${y}" r="12.5" fill="none" stroke="#fff" stroke-width="2" ${c.ringDash?'stroke-dasharray="3 2"':''}/>`;
+    if(c.newNote)s+=`<circle cx="${x}" cy="${y}" r="12.5" fill="none" stroke="var(--accent2)" stroke-width="2.2" stroke-dasharray="3 2.5"/>`;
+    if(c.fill)s+=`<circle cx="${x}" cy="${y}" r="${c.r||10}" fill="${c.fill}" opacity="${c.op??1}"/>`;
+    if(c.label)s+=`<text x="${x}" y="${y+3.6}" fill="${c.tc||'#0b0d11'}" font-size="${c.fs||10}" font-weight="800" text-anchor="middle" font-family="sans-serif" opacity="${c.op??1}">${c.label}</text>`;}
+  return s+'</svg>';
+}
+function makeMap(host){
+  const st={prog:'maj251',key:0,idx:0,view:'scale',targets:true};const box=document.createElement('div');box.className='player';host.appendChild(box);
+  function draw(){
+    const prog=PROGS[st.prog],key=keyObj(st.key,prog.mode),chords=buildChords(prog,key);
+    const c=chords[st.idx],next=st.idx<chords.length-1?chords[st.idx+1]:null,prev=st.idx>0?chords[st.idx-1]:null;
+    const sc=scaleNotes(c.root,c.sc),scMap=new Map(sc.map(n=>[n.pc,n]));
+    const prevSc=prev?new Set(scaleNotes(prev.root,prev.sc).map(n=>n.pc)):null;
+    const ct=new Map(c.tones.slice(0,4).map(t=>[t.pc,t]));
+    const guide=new Set(guideOf(c).map(t=>t.pc)),upper=new Set(c.tones.slice(1,4).map(t=>t.pc));
+    const nextT=next?new Set(guideOf(next).map(t=>t.pc)):new Set();
+    const newNotes=prevSc?sc.filter(n=>!prevSc.has(n.pc)):[];
+    const cell=(s,f,m)=>{const pc=mod(m),t=ct.get(pc),n=scMap.get(pc),ring=st.targets&&nextT.has(pc);
+      const isNew=st.view==='scale'&&prevSc&&n&&!prevSc.has(pc);let show=null;
+      if(t&&(st.view==='scale'||st.view==='chord'||(st.view==='guide'&&guide.has(pc))||(st.view==='triad'&&upper.has(pc))))show={fill:degHex(t.deg),label:lab(t)};
+      else if(t&&st.view==='triad'&&t.deg==='R')show={fill:'#3a404d',label:lab(t),tc:'#c9ced8',r:8,fs:8.5};
+      else if(n&&st.view==='scale')show={fill:'#2c3240',label:LABEL==='deg'?tensionName(n.semi):n.name,tc:'#aab2c0',r:9,fs:8.5};
+      if(!show&&ring)show={};if(show){if(ring)show.ring=true;if(isNew)show.newNote=true;}return show;};
+    const views=[['scale','Scale + chord tones'],['chord','Chord tones'],['triad','Upper triad (3–5–7)'],['guide','Guide tones (3 & 7)']];
+    box.innerHTML=`<div class="controls">
+      <span class="seg prog"><button data-p="maj251" class="${st.prog==='maj251'?'on':''}">Major ii–V–I</button><button data-p="min251" class="${st.prog==='min251'?'on':''}">Minor ii–V–i</button></span>
+      <label>Key ${keySelect(prog.mode,st.key)}</label>
+      <span class="seg ch">${chords.map((x,i)=>`<button data-i="${i}" class="${i===st.idx?'on':''}">${x.sym}</button>`).join('')}</span></div>
+      <div class="controls"><span class="seg vw">${views.map(([v,t])=>`<button data-v="${v}" class="${v===st.view?'on':''}">${t}</button>`).join('')}</span>
+      <label><input type="checkbox" class="tg" ${st.targets?'checked':''}> Ring next chord's 3rd &amp; 7th</label>
+      <button class="btn sm pc">▶ Chord</button><button class="btn sm ps">▶ Scale over chord</button><button class="btn sm pp">▶ Progression</button></div>
+      <div class="fbwrap">${fretboardSVG(cell)}</div>
+      <div class="caption"><b style="font-size:17px">${c.sym}</b> <span class="muted">(${c.rn})</span>: play <b>${c.root.name} ${SCALES[c.sc].name}</b>: ${sc.map(n=>n.name).join(' ')}.
+       Targets: ${chips(guideOf(c))}${newNotes.length?` · <span style="color:var(--accent2)">New note vs ${prev.sym}: <b>${newNotes.map(n=>n.name).join(', ')}</b> (dashed ring)</span>`:''}<br>
+       ${next?`Next: <b>${next.sym}</b>. Aim for ${guideOf(next).map(t=>`<b>${t.name}</b> (${t.deg})`).join(' and ')}, shown with white rings. Find the closest ring to where you are now.`:'This is home. Land on the 3rd or 7th and let it ring.'}</div>`;
+    const $=s=>box.querySelector(s);
+    box.querySelectorAll('.prog button').forEach(b=>b.onclick=()=>{st.prog=b.dataset.p;st.idx=0;draw();});
+    box.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{st.idx=+b.dataset.i;draw();});
+    box.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>{st.view=b.dataset.v;draw();});
+    $('.k').onchange=e=>{st.key=+e.target.value;draw();};$('.tg').onchange=e=>{st.targets=e.target.checked;draw();};
+    const v=pickVoicing(c.root.pc,c.q,5);
+    $('.pc').onclick=()=>playSeq([{t:0,midis:midisOf(v.frets)}]);
+    $('.ps').onclick=()=>{const r=48+c.root.pc;const notes=[...SCALES[c.sc].st,12].map(s=>r+s);playSeq([{t:0,midis:midisOf(v.frets),vel:0.45,dur:2.9},...notes.map((m,i)=>({t:0.4+i*0.24,midi:m,dur:0.5})),...[...notes].reverse().slice(1).map((m,i)=>({t:0.4+(8+i)*0.24,midi:m,dur:i===6?1.4:0.5}))]);};
+    $('.pp').onclick=()=>{const vs=voiceLead(chords);playSeq(vs.map((x,i)=>({t:i*1.4,midis:midisOf(x.frets)})),i=>{st.idx=i;draw();});};
+  }
+  reg(draw);
+}
+
+/* =====================================================================
+   FINAL LESSON: triads
+   ===================================================================== */
+function triadVoicings(pcs,strings){
+  const set=new Set(pcs),out=[];
+  for(let a=1;a<=15;a++)for(let b=1;b<=15;b++)for(let c=1;c<=15;c++){const fr=[a,b,c],mx=Math.max(...fr),mn=Math.min(...fr);if(mx-mn>3)continue;
+    const p=fr.map((f,i)=>mod(OPEN[strings[i]]+f));if(!p.every(x=>set.has(x))||new Set(p).size!==3)continue;out.push(fr);}
+  return out;
+}
+function triadChain(list,strings,start=6){
+  let prev=null;return list.map(pcs=>{const vs=triadVoicings(pcs,strings);let best=null,bs=1e9;
+    for(const v of vs){const sc=prev?v.reduce((s,f,i)=>s+Math.abs((OPEN[strings[i]]+f)-(OPEN[strings[i]]+prev[i])),0)+(Math.max(...v)>12?1:0):Math.abs(Math.min(...v)-start);if(sc<bs){bs=sc;best=v;}}
+    prev=best;const frets=[null,null,null,null,null,null];strings.forEach((s,i)=>frets[s]=best[i]);return frets;});
+}
+function renderTriadTable(){
+  const key=keyObj(0,'major'),km=keyObj(9,'minor');
+  const rows=[...buildChords(PROGS.maj251,key),...buildChords(PROGS.min251,km)].map(c=>{const u=c.tones.slice(1,4);const upName=u[0].name+QUAL[c.q].up;
+    return `<tr><td><b>${c.sym}</b></td><td>${c.tones.slice(0,3).map(t=>t.name).join(' ')} (${c.root.name}${QUAL[c.q].tones[1][0]===3?'m':QUAL[c.q].tones[2][0]===6?'°':''})</td><td>${chips(u)} → <b>${upName}</b> triad</td></tr>`;}).join('');
+  el('triadTable').innerHTML=`<tr><th>Chord</th><th>Root triad (R–3–5)</th><th>Upper triad (3–5–7)</th></tr>${rows}`;
+}
+function makeTriads(host){
+  const st={prog:'maj251',key:0,set:'top',type:'upper'};const box=document.createElement('div');box.className='player';host.appendChild(box);
+  function draw(){
+    const prog=PROGS[st.prog],key=keyObj(st.key,prog.mode),chords=buildChords(prog,key);
+    const strings=st.set==='top'?[3,4,5]:[2,3,4];
+    const lists=chords.map(c=>(st.type==='upper'?c.tones.slice(1,4):c.tones.slice(0,3)).map(t=>t.pc));
+    const fr=triadChain(lists,strings,st.set==='top'?7:5);
+    const names=chords.map(c=>{const t=st.type==='upper'?c.tones.slice(1,4):c.tones.slice(0,3);return t[0].name+(st.type==='upper'?QUAL[c.q].up:(c.tones[1].semi===3?(c.tones[2].semi===6?'°':'m'):''));});
+    box.innerHTML=`<div class="controls">
+      <span class="seg prog"><button data-p="maj251" class="${st.prog==='maj251'?'on':''}">Major ii–V–I</button><button data-p="min251" class="${st.prog==='min251'?'on':''}">Minor ii–V–i</button></span>
+      <label>Key ${keySelect(prog.mode,st.key)}</label>
+      <span class="seg ty"><button data-t="upper" class="${st.type==='upper'?'on':''}">Upper triads (3–5–7)</button><button data-t="root" class="${st.type==='root'?'on':''}">Root triads</button></span>
+      <span class="seg ss"><button data-s="top" class="${st.set==='top'?'on':''}">Strings G–B–E</button><button data-s="mid" class="${st.set==='mid'?'on':''}">Strings D–G–B</button></span>
+      <button class="btn primary pl">▶ Play with bass</button></div>
+      <div class="cards">${chords.map((c,i)=>`<div class="card" data-i="${i}"><div class="sym">${names[i]}</div><div class="rn">over ${c.sym}</div>${chordDiagram(fr[i],c.root,c.q)}</div>`).join('')}</div>
+      <p class="muted" style="font-size:14px">Dot labels show each note's role in the <b>7th chord</b>, so you can see the triad supply the 3rd, 5th and 7th. Count the frets each finger moves between chords: usually 0, 1 or 2.</p>`;
+    const $=s=>box.querySelector(s);
+    box.querySelectorAll('.prog button').forEach(b=>b.onclick=()=>{st.prog=b.dataset.p;draw();});
+    box.querySelectorAll('.ty button').forEach(b=>b.onclick=()=>{st.type=b.dataset.t;draw();});
+    box.querySelectorAll('.ss button').forEach(b=>b.onclick=()=>{st.set=b.dataset.s;draw();});
+    $('.k').onchange=e=>{st.key=+e.target.value;draw();};
+    const evs=chords.map((c,i)=>{let b=36+c.root.pc;if(b<40)b+=12;return[b,...midisOf(fr[i])];});
+    const cards=box.querySelectorAll('.card');
+    cards.forEach(c=>c.onclick=()=>playSeq([{t:0,midis:evs[+c.dataset.i]}]));
+    $('.pl').onclick=()=>playSeq(evs.flatMap((m,i)=>[{t:i*2,midis:m},{t:i*2+1,midis:m.slice(1),vel:0.55,damp:false}]),i=>cards.forEach((c,j)=>c.classList.toggle('active',j===Math.floor(i/2))));
+  }
+  reg(draw);
+}
+
+/* =====================================================================
+   FINAL LESSON: guide tones, approach notes, line generator
+   ===================================================================== */
+function makeGuides(host){
+  const st={prog:'maj251',key:0};const box=document.createElement('div');box.className='player';host.appendChild(box);
+  function draw(){
+    const prog=PROGS[st.prog],key=keyObj(st.key,prog.mode),chords=buildChords(prog,key);const [a,b]=guideLines(chords);const vs=voiceLead(chords);
+    box.innerHTML=`<div class="controls"><span class="seg prog"><button data-p="maj251" class="${st.prog==='maj251'?'on':''}">Major ii–V–I</button><button data-p="min251" class="${st.prog==='min251'?'on':''}">Minor ii–V–i</button></span>
+      <label>Key ${keySelect(prog.mode,st.key)}</label><button class="btn sm" data-l="0">▶ Line 1</button><button class="btn sm" data-l="1">▶ Line 2</button><button class="btn sm" data-l="2">▶ Both lines</button></div>
+      <div>Line 1 (starts on the 3rd):</div>${guideLineHTML(a)}<div>Line 2 (starts on the 7th):</div>${guideLineHTML(b)}
+      <p class="muted" style="font-size:14px">${st.prog==='maj251'?'In major, each line moves by half steps or stays. Two notes are enough to outline the whole progression.':'In minor the leading tone over V7 (line 2) falls to the ♭7 of i here. When you solo, you can also take it up a half step to the root.'}</p>`;
+    box.querySelectorAll('.prog button').forEach(bt=>bt.onclick=()=>{st.prog=bt.dataset.p;draw();});
+    box.querySelector('.k').onchange=e=>{st.key=+e.target.value;draw();};
+    box.querySelectorAll('[data-l]').forEach(bt=>bt.onclick=()=>{const which=+bt.dataset.l;const ev=[];
+      chords.forEach((c,i)=>{const t=i*2;ev.push({t,midis:midisOf(vs[i].frets),vel:0.4,dur:2.2});
+        if(which!==1)ev.push({t:t+0.05,midi:a[i].midi+12,dur:2,vel:1});if(which!==0)ev.push({t:t+0.05,midi:b[i].midi+12,dur:2,vel:1});});
+      playSeq(ev);});
+  }
+  reg(draw);
+}
+function renderApproach(){
+  const cm=[null,3,5,4,5,null];const C=midisOf(cm);
+  const ex=[['Chromatic from below','D♯ → E',[63,64]],['Scale step from above','F → E',[65,64]],['Enclosure (above, below, target)','F → D♯ → E',[65,63,64]],['Double chromatic','D → D♯ → E',[62,63,64]],['Scale from above + chromatic below','G → F → D♯ → E',[67,65,63,64]]];
+  el('approach').innerHTML=`<div class="player"><div class="row">${ex.map((e,i)=>`<div class="box" style="margin:0;min-width:200px"><b>${e[0]}</b><div class="mono" style="margin:4px 0">${e[1]}</div><button class="btn sm" data-a="${i}">▶ Hear over Cmaj7</button></div>`).join('')}</div>
+    <p class="muted" style="font-size:14px">The approach notes come <b>before</b> the beat, and the target falls <b>on</b> the beat. On guitar, D♯→E and F→E are each one fret, so these work in every position and every key.</p></div>`;
+  el('approach').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const n=ex[+b.dataset.a][2],step=0.28,start=1.2-step*(n.length-1);
+    playSeq([{t:0,midis:[43,50,53,59],vel:0.45},...n.map((m,i)=>({t:start+i*step,midi:m+12,dur:i===n.length-1?1.6:0.4})),{t:1.2,midis:C,vel:0.45,damp:false}]);});
+}
+function genLick(chords,key){
+  let p=mod(key.pc-4);if(p<3)p+=12;if(p>11)p-=7;
+  const lo=40+p-1,hi=64+p+5;
+  const up=(m,pcs)=>{for(let x=m+1;x<m+13;x++)if(pcs.includes(mod(x)))return x;return m;};
+  const dn=(m,pcs)=>{for(let x=m-1;x>m-13;x--)if(pcs.includes(mod(x)))return x;return m;};
+  const nearStep=(m,pcs)=>{for(let d=1;d<12;d++){if(pcs.includes(mod(m-d)))return m-d;if(pcs.includes(mod(m+d)))return m+d;}return m;};
+  const notes=[];let t=0,last=null;
+  chords.forEach((c,i)=>{
+    const n=c.b*2,cts=c.tones.slice(0,4).map(x=>x.pc),scp=SCALES[c.sc].st.map(s=>mod(c.root.pc+s)),g=guideOf(c).map(x=>x.pc);
+    let cur;
+    if(i===0){cur=nearestMidi(g[0],lo+13);}else{cur=nearStep(last,g);if(g.includes(mod(last))&&Math.abs(cur-last)>2)cur=last;}
+    const dir=cur+9>hi?-1:1;let m=cur;const seq=[m];
+    for(let k=1;k<4;k++){m=dir>0?up(m,cts):dn(m,cts);seq.push(m);}
+    if(i===chords.length-1){const r=nearestMidi(c.root.pc,m);seq.push(r);seq.forEach((mm,k)=>notes.push({midi:mm,t:t+k,dur:k===seq.length-1?n-k:1,ci:i}));}
+    else{for(let k=4;k<n;k++){m=dir>0?dn(m,scp):up(m,scp);seq.push(m);}seq.forEach((mm,k)=>notes.push({midi:mm,t:t+k,dur:1,ci:i}));}
+    last=seq[seq.length-1];t+=n;});
+  return{notes,p,total:t};
+}
+function toTab(lick,chords){
+  const {notes,p,total}=lick;let prevF=p+1;
+  const pos=notes.map(n=>{let best=null,bs=1e9;for(let s=0;s<6;s++){const f=n.midi-OPEN[s];if(f<0||f>20)continue;let sc=Math.abs(f-prevF);if(f<p-1||f>p+4)sc+=10;if(sc<bs){bs=sc;best={s,f};}}prevF=best.f;return best;});
+  const cols=Array.from({length:total},()=>Array(6).fill('---'));
+  notes.forEach((n,i)=>{const {s,f}=pos[i];cols[n.t][s]=(String(f)+'---').slice(0,3);});
+  const starts=[];let acc=0;chords.forEach(c=>{starts.push(acc);acc+=c.b*2;});
+  const names=['E','A','D','G','B','e'];let head='   ',lines=[5,4,3,2,1,0].map(s=>names[s]+'|-');
+  for(let t=0;t<total;t++){const ci=starts.indexOf(t);if(ci>=0&&t>0){lines=lines.map(l=>l+'|-');head+='  ';}
+    head+=ci>=0?(chords[ci].sym+'   ').slice(0,3):'   ';if(ci>=0&&chords[ci].sym.length>3)head=head.slice(0,head.length-3)+chords[ci].sym+' '.repeat(Math.max(0,3-chords[ci].sym.length+0));
+    [5,4,3,2,1,0].forEach((s,k)=>lines[k]+=cols[t][s]);}
+  return head+'\n'+lines.map(l=>l+'|').join('\n');
+}
+function makeLick(host){
+  const st={prog:'maj251',key:0,bpm:84,loop:false};const box=document.createElement('div');box.className='player';host.appendChild(box);
+  const owner={onStop(){const b=box.querySelector('.pl');if(b)b.textContent='▶ Play line with backing';}};
+  function draw(){
+    const prog=PROGS[st.prog],key=keyObj(st.key,prog.mode),chords=buildChords(prog,key);const lick=genLick(chords,key);const vs=voiceLead(chords);
+    const names=lick.notes.map(n=>{const c=chords[n.ci];const pc=mod(n.midi);const t=c.tones.find(x=>x.pc===pc);const sn=scaleNotes(c.root,c.sc).find(x=>x.pc===pc);return{name:t?t.name:sn?sn.name:'?',ct:!!t,deg:t?t.deg:sn?tensionName(sn.semi):''};});
+    box.innerHTML=`<div class="controls"><span class="seg prog"><button data-p="maj251" class="${st.prog==='maj251'?'on':''}">Major ii–V–I</button><button data-p="min251" class="${st.prog==='min251'?'on':''}">Minor ii–V–i</button></span>
+      <label>Key ${keySelect(prog.mode,st.key)}</label><label>Tempo <input type="range" class="bpm" min="50" max="160" value="${st.bpm}"><span class="bv">${st.bpm}</span></label>
+      <label><input type="checkbox" class="lp" ${st.loop?'checked':''}> Loop</label><button class="btn primary pl">${T&&T.owner===owner?'■ Stop':'▶ Play line with backing'}</button></div>
+      <div style="margin:6px 0">${chords.map((c,i)=>`<div style="margin:3px 0"><b style="display:inline-block;width:90px">${c.sym}</b>${lick.notes.map((n,k)=>n.ci===i?`<span class="chip" style="--c:${names[k].ct?degColor(names[k].deg):'#666'}">${names[k].name}<small>${names[k].deg}</small></span>`:'').join('')}</div>`).join('')}</div>
+      <pre class="tab">${toTab(lick,chords)}</pre>
+      <p class="muted" style="font-size:14px">Colored chips are chord tones. Gray chips are scale (passing) notes. Each chord starts on a guide tone reached by step from the last note of the previous bar. The tab stays around fret ${lick.p}.</p>`;
+    const $=s=>box.querySelector(s);
+    box.querySelectorAll('.prog button').forEach(b=>b.onclick=()=>{if(T&&T.owner===owner)stopTransport();st.prog=b.dataset.p;draw();});
+    $('.k').onchange=e=>{if(T&&T.owner===owner)stopTransport();st.key=+e.target.value;draw();};
+    $('.bpm').oninput=e=>{st.bpm=+e.target.value;$('.bv').textContent=st.bpm;};
+    $('.lp').onchange=e=>st.loop=e.target.checked;
+    $('.pl').onclick=()=>{if(T&&T.owner===owner){stopTransport();return;}
+      const getCycle=()=>{const ev=[];let t=0;chords.forEach((c,i)=>{const m=midisOf(vs[i].frets);for(let k=0;k<c.b;k+=2)ev.push({t:t+k,type:'chord',midis:m,vel:k?0.3:0.45});t+=c.b;});
+        lick.notes.forEach(n=>ev.push({t:n.t/2,type:'note',midi:n.midi+12,beats:n.dur/2,vel:1}));ev.sort((a,b)=>a.t-b.t);return{events:ev,length:t};};
+      $('.pl').textContent='■ Stop';startTransport(owner,st.bpm,getCycle,st.loop);};
+  }
+  reg(draw);
+}
+
+/* =====================================================================
+   QUIZZES
+   ===================================================================== */
+const QUIZ={
+ q1:[{q:'Which chord is a diminished triad plus a minor 7th?',o:['Diminished 7th (°7)','Half-diminished (m7♭5)','Minor 7th','Dominant 7th'],a:1,w:'R–♭3–♭5–♭7. Lower that 7th once more (𝄫7) and you get the fully diminished °7.'},
+     {q:'What is the only difference between Cmaj7 and C7?',o:['The 3rd','The 5th','The 7th: B vs B♭','The root'],a:2,w:'Both are major triads. Cmaj7 adds a major 7th (B), C7 adds a minor 7th (B♭).'},
+     {q:'Which chord is built only from minor thirds?',o:['m7','m7♭5','°7','maj7'],a:2,w:'C–E♭–G♭–B𝄫: every gap is 3 semitones, so the chord is symmetrical.'}],
+ q2:[{q:'In G7, which two notes form the tritone?',o:['G and D','B and F','D and F','G and B'],a:1,w:'The 3rd (B) and ♭7 (F) are 6 semitones apart.'},
+     {q:'When G7 resolves to C, where does the F usually go?',o:['Up to G','Down a half step to E','It stays on F','Down to D'],a:1,w:'Rule 1: the 7th falls by step.'},
+     {q:'Why does Gmaj7 → C pull less than G7 → C?',o:['Gmaj7 has no 3rd','Gmaj7 has no tritone, and its F♯ leads to G, not into C','Gmaj7 is minor','It doesn\'t pull less'],a:1,w:'Without the B–F tritone there is nothing that must resolve into C.'}],
+ q3:[{q:'What is the ii–V–I in F major?',o:['Gm7 – C7 – Fmaj7','Dm7 – G7 – Cmaj7','Gm7 – C7 – F7','Am7 – D7 – Gmaj7'],a:0,w:'ii = G, V = C, I = F.'},
+     {q:'Which diatonic 7th chords have dominant function in major?',o:['ii7 and IVmaj7','V7 and viiø7','Imaj7 and vi7','iii7 and vi7'],a:1,w:'Both contain the tritone between scale degrees 4 and 7.'},
+     {q:'In Dm7 → G7, the C (♭7 of Dm7) moves to…',o:['B, the 3rd of G7, down a half step','D','G','It leaps an octave'],a:0,w:'This half step is what makes the ii–V sound so smooth.'}],
+ q4:[{q:'Why is V in minor usually a dominant 7th rather than a minor 7th?',o:['It sounds brighter','Raising the 7th degree creates a leading tone and a tritone','Guitarists prefer it','Natural minor already has it'],a:1,w:'Harmonic minor raises ♭7 → 7, which turns v m7 into V7.'},
+     {q:'What is the ii–V–i in A minor?',o:['Bm7♭5 – E7 – Am7','Bm7 – E7 – Am7','Dm7 – G7 – Cmaj7','Bm7♭5 – Em7 – Am7'],a:0,w:'iiø7 = Bm7♭5, V7 = E7 (with G♯), i = Am.'},
+     {q:'B°7, D°7, F°7 and A♭°7 are…',o:['Four unrelated chords','The same four notes, so one shape can resolve to four keys','Only found in major keys','Dominant chords'],a:1,w:'Symmetry: each note can be heard as the leading tone.'}],
+ q5:[{q:'In C major, A7 is the secondary dominant of…',o:['Dm7 (V7/ii)','Am7','G7','Fmaj7'],a:0,w:'A is the 5th of D, and C♯ leads to D.'},
+     {q:'D♭7 can replace G7 because…',o:['They share a root','They share the same tritone (F and C♭/B)','D♭ is the relative minor of G','They can\'t'],a:1,w:'Same tritone, so it resolves the same way.'}],
+ q7:[{q:'Over Dm7 → G7 → Cmaj7 in C, how does the parent scale change?',o:['It doesn\'t: all three use C major notes; only the target notes change','Every chord needs a new scale','Only the root changes','F becomes F♯'],a:0,w:'D Dorian = G Mixolydian = C Ionian.'},
+     {q:'Which triad sits on top of G7 (3–5–♭7)?',o:['B°','D minor','G major','F major'],a:0,w:'B–D–F is a diminished triad.'},
+     {q:'In C minor, which note changes from the Dm7♭5 scale to the G7♭9 scale?',o:['B♭ becomes B (the leading tone)','E♭ becomes E','A♭ becomes A','None'],a:0,w:'D Locrian → G Phrygian dominant: only B♭ → B.'}],
+};
+function renderQuizzes(){document.querySelectorAll('[data-quiz]').forEach(q=>{const items=QUIZ[q.dataset.quiz];
+  q.innerHTML=`<div class="qh">✎ Check yourself</div>`+items.map((it,i)=>`<div class="q">${i+1}. ${it.q}</div><div class="opts">${it.o.map((o,j)=>`<button class="btn opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="why" data-why="${i}"></div>`).join('');
+  q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i],ok=+b.dataset.j===it.a;b.classList.add(ok?'correct':'wrong');
+    if(ok)q.querySelectorAll(`.opt[data-i="${b.dataset.i}"]`).forEach(x=>x.disabled=true);
+    q.querySelector(`[data-why="${b.dataset.i}"]`).textContent=ok?'✓ '+it.w:'Not quite. Try again.';});});}
+
+/* =====================================================================
+   NAV + PROGRESS
+   ===================================================================== */
+const PKEY='sevenths-course-progress';
+function loadP(){try{return JSON.parse(localStorage.getItem(PKEY))||{};}catch(e){return{};}}
+function renderNav(){const p=loadP();const secs=[...document.querySelectorAll('main section')];
+  el('toclinks').innerHTML=secs.map((s,i)=>`<a href="#${s.id}" class="${p[s.id]?'complete':''}"><span class="n">${p[s.id]?'✓':i}</span>${s.dataset.title}</a>`).join('');
+  const done=secs.filter(s=>p[s.id]).length;el('progbar').style.width=(100*done/secs.length)+'%';el('progtxt').textContent=`${done} of ${secs.length} complete`;
+  document.querySelectorAll('[data-done]').forEach(c=>{c.checked=!!p[c.dataset.done];});}
+document.addEventListener('change',e=>{if(e.target.matches('[data-done]')){const p=loadP();p[e.target.dataset.done]=e.target.checked;localStorage.setItem(PKEY,JSON.stringify(p));renderNav();}});
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+el('labelSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{LABEL=b.dataset.v;el('labelSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderers.forEach(f=>f());renderExplorer();renderMorph();renderTension();});
+el('vol').oninput=e=>{VOL=e.target.value/100;if(MASTER)MASTER.gain.value=VOL;};
+
+renderExplorer();renderMorph();renderTension();
+makeDiatonic(el('diatonicMajor'),'major',[{label:'Major key',chords:DIA_MAJOR}],0);
+makePlayer(el('p251major'),{...PROGS.maj251,sub:'Click a card to hear one chord, or press Play to loop.'},{noMotion:true});
+makeGallery(el('galleryMajor'),'major',GAL_MAJOR,0);
+makeDiatonic(el('diatonicMinor'),'minor',[{label:'Natural minor',chords:DIA_NAT,note:'v m7 has no leading tone'},{label:'Harmonic minor',chords:DIA_HARM,diffWith:1,note:'raised 7th; changed chords outlined in blue'}],9);
+makePlayer(el('p251minor'),{...PROGS.min251,title:'Minor ii–V–i',sub:'Listen for the ♭9 falling to the 5th of i, and the leading tone rising to the root.'},{noMotion:true,key:9});
+renderDim();
+makeGallery(el('galleryMinor'),'minor',GAL_MINOR,9);
+makeGallery(el('gallerySecondary'),'major',GAL_SEC,0);
+DRILLS.forEach(d=>makePlayer(el('drills'),d,{key:d.mode==='minor'?9:0,bpm:72}));
+makeEar1(el('ear1'));makeEar2(el('ear2'));
+makeMap(el('map'));renderTriadTable();makeTriads(el('triads'));makeGuides(el('guides'));renderApproach();makeLick(el('lick'));
+renderQuizzes();renderNav();
+</script>
+</body>
+</html>

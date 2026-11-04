@@ -13,6 +13,7 @@ import { getNextFifth, getPrevFifth, getKeySignatureNotes } from '@/music/circle
 import CircleOfFifths from '@/ui/CircleOfFifths';
 import ExplorerContent from '@/ui/ExplorerContent';
 import LessonView from '@/ui/LessonView';
+import SeventhChordsCourse from '@/ui/SeventhChordsCourse';
 
 
 type SecondaryDominantsAndKeyChangeProps = {
@@ -117,7 +118,7 @@ type ChordsAndProgressionPanelProps = {
   chordType: ChordType;
 };
 
-type TabType = 'chords' | 'progression' | 'circle' | 'secondary' | 'explorer' | 'lesson';
+type TabType = 'chords' | 'progression' | 'circle' | 'secondary' | 'explorer' | 'lesson' | 'course';
 
 export default function ChordsAndProgressionPanel({
   chords,
@@ -414,7 +415,8 @@ export default function ChordsAndProgressionPanel({
     { id: 'circle', label: 'Circle of 5ths' },
     { id: 'secondary', label: 'Secondary Dominants & Key Change' },
     { id: 'explorer', label: 'Explorer' },
-    { id: 'lesson', label: 'Lesson' }
+    { id: 'lesson', label: 'Lesson' },
+    { id: 'course', label: '7th Chords Course' }
   ];
   
   const currentTabIndex = tabs.findIndex(tab => tab.id === activeTab);
@@ -773,6 +775,8 @@ export default function ChordsAndProgressionPanel({
             onKeyChange={onKeyChange}
             onDiagramChordSelect={(chord) => onDiagramChordSelect?.(chord)}
           />
+        ) : activeTab === 'course' ? (
+          <SeventhChordsCourse />
         ) : activeTab === 'explorer' ? (
           <ExplorerContent
             keyContext={keyContext}
